@@ -1,7 +1,7 @@
 /* ==========================================================================
    DELTA Innovative Learning — stylesheet
    1. Fonts   2. Tokens   3. Base   4. Layout helpers   5. Header & nav
-   6. Hero    7. Sections (philosophy → contact)   8. Footer
+   6. Hero    7. Sections (services → contact)   8. Footer
    9. Motion  10. Responsive
    ========================================================================== */
 
@@ -61,7 +61,7 @@
   --paper: #F8F7F4;
   --stone: #EEEBE6;
   --prism: #C9CBCD;        /* the logo's grey triangle */
-  --muted: #5C5853;
+  --muted: #4D4A46;
   --muted-on-dark: #B3AEA7;
   --line: rgba(23, 23, 23, .14);
 
@@ -344,32 +344,42 @@ a:hover { color: var(--red); }
   min-height: 100svh;
   display: flex;
   align-items: center;
-  padding-top: calc(var(--header-h) + 2rem);
-  padding-bottom: 5rem;
+  padding-top: calc(var(--header-h) + 1rem);
+  padding-bottom: 4.5rem;
   overflow: hidden;
 }
 
 .hero-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  gap: clamp(2rem, 5vw, 5rem);
+  gap: clamp(1.75rem, 3vw, 2.5rem) clamp(2rem, 5vw, 5rem);
   align-items: center;
 }
 
 .hero-logo { margin-bottom: clamp(1.5rem, 3vw, 2.25rem); }
-.hero-logo .logo-img { height: clamp(90px, 8vw, 116px); }
+.hero-logo .logo-img { height: clamp(72px, 6.5vw, 96px); }
 .hero-logo .logo-fallback b { font-size: clamp(3rem, 6vw, 4.5rem); }
 .hero-logo .logo-fallback small { font-size: clamp(.95rem, 1.6vw, 1.25rem); }
 
+.hero-kicker {
+  margin: 0 0 1rem;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: var(--red);
+}
+
 .hero-title {
   font-family: var(--font-display);
-  font-stretch: 72%;
-  font-weight: 900;
-  font-size: clamp(3.1rem, 1.2rem + 5.6vw, 6.6rem);
-  line-height: .88;
-  letter-spacing: -.005em;
-  text-transform: uppercase;
-  margin-bottom: clamp(1.75rem, 3vw, 2.5rem);
+  font-stretch: 74%;
+  font-weight: 800;
+  font-size: clamp(2.3rem, 1rem + 2.9vw, 4.1rem);
+  line-height: .98;
+  letter-spacing: -.01em;
+  max-width: 21ch;
+  margin-bottom: clamp(1.25rem, 2.4vw, 1.75rem);
+  text-wrap: balance;
 }
 .hero-title .line { display: block; }
 
@@ -378,10 +388,30 @@ a:hover { color: var(--red); }
   font-size: clamp(1.1rem, 1rem + .45vw, 1.3rem);
   line-height: 1.5;
   color: var(--muted);
-  margin-bottom: 2.25rem;
+  margin-bottom: 2rem;
 }
 
 .hero-actions { display: flex; flex-wrap: wrap; gap: .9rem; }
+
+/* Credibility strip */
+.hero-proof {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font-size: .9rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.hero-proof-label {
+  display: block;
+  margin-bottom: .25rem;
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+.hero-proof-names { color: var(--ink); font-weight: 600; }
 
 .hero-visual { position: relative; }
 .hero-delta { width: 100%; height: auto; overflow: visible; }
@@ -438,8 +468,8 @@ body.pg-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
   color: var(--muted);
 }
 .pg-bar p { margin: 0; }
-.pg-readout { font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pg-value { margin-left: .9rem; font-weight: 700; color: var(--red); }
+.pg-readout { min-width: 0; }
+.pg-value { font-weight: 700; color: var(--red); }
 .pg-hint { font-weight: 600; letter-spacing: .02em; transition: opacity .4s; }
 .playground.is-touched .pg-hint { opacity: 0; }
 .pg-reset {
@@ -456,65 +486,11 @@ body.pg-dragging { cursor: grabbing; user-select: none; -webkit-user-select: non
 .no-js-hide { display: none; }
 html:not(.js) .pg-bar { display: none; }
 
-.scroll-cue {
-  position: absolute;
-  left: 50%;
-  bottom: 1.5rem;
-  transform: translateX(-50%);
-  display: grid;
-  place-items: center;
-  width: 44px; height: 44px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  text-decoration: none;
-  color: var(--ink);
-}
-.scroll-cue:hover { border-color: var(--red); color: var(--red); }
 
-/* 7a. Philosophy ---------------------------------------------------------- */
-.philosophy .watermark {
-  position: absolute;
-  right: -8vw;
-  top: 4rem;
-  width: min(62vw, 820px);
-  color: var(--ink);
-  opacity: .09;
-  pointer-events: none;
-}
-
-.philosophy-grid {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
-  align-items: start;
-}
-.philosophy-grid p:not(.lead) { max-width: 52ch; }
-
-.definitions { border-top: 2px solid var(--ink); }
-.definition { padding: 1.5rem 0 1.6rem; border-bottom: 1px solid var(--line); }
-.definition dt { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin-bottom: .5rem; }
-.def-term {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: clamp(2.2rem, 4vw, 3rem);
-  line-height: 1;
-  color: var(--red);
-}
-.def-pron { font-size: .8rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-.definition dd { color: var(--ink); }
-.formula {
-  display: inline-block;
-  margin-left: .2rem;
-  padding: 0 .45rem;
-  background: var(--stone);
-  font-weight: 700;
-  white-space: nowrap;
-}
-
+/* 7a. Approach: manifesto, three perspectives, the meaning of Δ ------- */
 .manifesto {
   position: relative;
-  margin: clamp(4rem, 9vw, 7.5rem) 0 0;
+  margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
   padding-top: clamp(2rem, 4vw, 3rem);
   border-top: 2px solid var(--ink);
 }
@@ -542,8 +518,36 @@ html:not(.js) .pg-bar { display: none; }
 .manifesto blockquote span { display: block; }
 .manifesto figcaption { max-width: 60ch; font-size: 1.1rem; color: var(--muted); margin-left: auto; margin-right: 0; }
 
-/* 7b. Perspectives (How we work) ---------------------------------------- */
 .perspectives { background: var(--stone); }
+
+.h-sub {
+  font-family: var(--font-display);
+  font-stretch: 78%;
+  font-weight: 800;
+  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem);
+  line-height: 1;
+  max-width: 24ch;
+  margin: clamp(4rem, 8vw, 6rem) 0 0;
+  text-wrap: balance;
+}
+
+.delta-note {
+  display: flex;
+  align-items: baseline;
+  gap: .9rem;
+  max-width: 62ch;
+  margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.delta-note-sym {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 1.8rem;
+  line-height: 1;
+  color: var(--red);
+}
 
 .perspectives-grid {
   display: grid;
@@ -798,6 +802,22 @@ html:not(.js) .pg-bar { display: none; }
 }
 
 .talks-list-wrap { padding-top: clamp(0rem, 5vw, 4.25rem); }
+.talks-cta { margin-top: 2.25rem; }
+
+.section-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin: clamp(3rem, 6vw, 4.5rem) 0 0;
+  padding-top: 2rem;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-display);
+  font-stretch: 85%;
+  font-weight: 800;
+  font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem);
+}
+.section-cta .btn { font-family: var(--font-body); font-stretch: normal; font-size: 1rem; }
 .talk-list { border-top: 2px solid var(--ink); }
 .talk-list li {
   position: relative;
@@ -991,6 +1011,13 @@ html:not(.js) .pg-bar { display: none; }
 }
 
 /* 10. Responsive ---------------------------------------------------------- */
+/* Short desktop screens: show the logo in the header instead of the hero,
+   so the headline, buttons and credibility strip fit on the first screen. */
+@media (min-width: 961px) and (max-height: 820px) {
+  .hero-logo { display: none; }
+  .site-header.at-top .brand { opacity: 1; transform: none; pointer-events: auto; }
+}
+
 @media (max-width: 1080px) {
   .site-nav ul { gap: 1.1rem; }
   .site-nav a { font-size: .84rem; }
@@ -1045,10 +1072,9 @@ html:not(.js) .pg-bar { display: none; }
   .hero { min-height: auto; padding-top: calc(var(--header-h) + 2.5rem); }
   .hero-grid { grid-template-columns: 1fr; }
   .hero-logo { display: none; }
-  .hero-visual { order: -1; max-width: 420px; width: 70%; margin-left: auto; margin-bottom: -1rem; }
-  .scroll-cue { display: none; }
+  .hero-visual { order: 2; max-width: 360px; width: 72%; margin-inline: auto; }
+  .hero-proof { order: 1; }
 
-  .philosophy-grid,
   .perspectives-grid,
   .talks-grid,
   .about-grid,
@@ -1068,10 +1094,8 @@ html:not(.js) .pg-bar { display: none; }
   .service, .service:nth-child(even) { padding: 2rem 0; border-left: 0; }
   .service .s-num, .service:nth-child(even) .s-num { right: 0; top: 2rem; }
 
-  .hero-visual { width: 68%; }
+  .hero-visual { width: 78%; }
   .pg-bar { font-size: .78rem; }
-  .pg-formula { display: none; }
-  .pg-value { margin-left: 0; }
   .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
 
   .manifesto figcaption { margin-left: 0; }
