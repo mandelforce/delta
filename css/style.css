@@ -385,11 +385,76 @@ a:hover { color: var(--red); }
 
 .hero-visual { position: relative; }
 .hero-delta { width: 100%; height: auto; overflow: visible; }
-.hero-delta .layer { transform-box: view-box; transform-origin: 50% 50%; }
-.hero-delta .layer-red   { transform: translate(calc(var(--mx, 0) * -10px), calc(var(--my, 0) * -8px)); transition: transform .8s var(--ease); }
-.hero-delta .layer-prism { transform: translate(calc(var(--mx, 0) * 18px), calc(var(--my, 0) * 14px)); transition: transform .8s var(--ease); }
-.hero-delta .layer-grid  { transform: translate(calc(var(--mx, 0) * 5px),  calc(var(--my, 0) * 4px));  transition: transform .8s var(--ease); }
-.hero-delta .hero-formula text { font-family: var(--font-body); }
+
+/* Δ playground */
+.pg-ground { stroke: var(--ink); stroke-opacity: .16; }
+.pg-ghost {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0;
+  stroke-width: 1;
+  stroke-dasharray: 4 6;
+  vector-effect: non-scaling-stroke;
+  transition: stroke-opacity .4s;
+}
+.playground.is-changed .pg-ghost { stroke-opacity: .28; }
+.pg-facet { fill: #7A0E0E; opacity: .42; }
+
+.pg-handle { cursor: grab; outline: none; touch-action: none; }
+.pg-handle .hit { fill: transparent; }
+.pg-handle .dot { fill: var(--ink); stroke: var(--paper); transition: fill .2s; }
+.pg-handle .ring { fill: none; stroke: var(--red); opacity: 0; transition: opacity .2s; }
+.pg-handle:hover .dot,
+.pg-handle.is-dragging .dot { fill: var(--red); }
+.pg-handle:focus-visible .ring,
+.pg-handle.is-dragging .ring { opacity: 1; }
+.pg-handle.is-dragging { cursor: grabbing; }
+.playground:not(.is-touched) .pg-handle .pulse {
+  fill: var(--red);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pg-pulse 2.4s var(--ease) infinite;
+}
+.pg-handle:nth-child(2) .pulse { animation-delay: .3s; }
+.pg-handle:nth-child(3) .pulse { animation-delay: .6s; }
+.pg-handle:nth-child(4) .pulse { animation-delay: .9s; }
+.pg-handle:nth-child(5) .pulse { animation-delay: 1.2s; }
+.playground.is-touched .pg-handle .pulse { display: none; }
+@keyframes pg-pulse {
+  0% { opacity: .45; transform: scale(.4); }
+  70%, 100% { opacity: 0; transform: scale(1.6); }
+}
+body.pg-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+
+.pg-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2.4rem;
+  margin-top: .25rem;
+  font-size: .85rem;
+  color: var(--muted);
+}
+.pg-bar p { margin: 0; }
+.pg-readout { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pg-value { margin-left: .9rem; font-weight: 700; color: var(--red); }
+.pg-hint { font-weight: 600; letter-spacing: .02em; transition: opacity .4s; }
+.playground.is-touched .pg-hint { opacity: 0; }
+.pg-reset {
+  padding: .35rem .8rem;
+  border: 1px solid var(--line);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pg-reset:hover { border-color: var(--red); color: var(--red); }
+.no-js-hide { display: none; }
+html:not(.js) .pg-bar { display: none; }
 
 .scroll-cue {
   position: absolute;
@@ -887,11 +952,7 @@ a:hover { color: var(--red); }
 /* 9. Motion --------------------------------------------------------------- */
 @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-14px, 8px); } }
 @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
-@keyframes float-a { from { transform: translate(0, 0) rotate(0); } to { transform: translate(-6px, 10px) rotate(-1.2deg); } }
-@keyframes float-b { from { transform: translate(0, 0) rotate(0); } to { transform: translate(10px, -8px) rotate(1.5deg); } }
 
-.hero-delta .layer-red   > path { animation: float-a 11s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 50% 80%; }
-.hero-delta .layer-prism > path { animation: float-b 13s ease-in-out infinite alternate; transform-box: view-box; transform-origin: 80% 20%; }
 
 /* Only hide content for the reveal effect when JavaScript is running */
 .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
@@ -1007,7 +1068,10 @@ a:hover { color: var(--red); }
   .service, .service:nth-child(even) { padding: 2rem 0; border-left: 0; }
   .service .s-num, .service:nth-child(even) .s-num { right: 0; top: 2rem; }
 
-  .hero-visual { width: 62%; }
+  .hero-visual { width: 68%; }
+  .pg-bar { font-size: .78rem; }
+  .pg-formula { display: none; }
+  .pg-value { margin-left: 0; }
   .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
 
   .manifesto figcaption { margin-left: 0; }

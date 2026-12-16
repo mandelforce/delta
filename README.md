@@ -74,6 +74,7 @@ All text is in `index.html`. Each section begins with a clearly marked comment, 
   ```
 - **Add a talk or workshop:** copy one `<li>` in the `talk-list` and change the three parts: who, what (can be left empty) and where.
 - **Replace the portrait or logo:** overwrite `assets/img/christian-roth.jpg` (4:5 portrait format, around 800 × 1000 pixels) or `assets/img/delta-logo.png` (about 760 pixels wide, transparent background), keeping the file names. The full-size originals are kept in `assets/img/source/`.
+- **The Δ playground (opening screen):** the starting positions of the draggable points are in `js/main.js` under `START`; the colours are the gradients at the top of the playground's `<svg>` in `index.html`.
 - **Colours and fonts:** these are set once at the top of `css/style.css` under "Tokens".
 
 If you add analytics, a contact form, embedded videos or other outside services later, update `privacy.html` to match.
