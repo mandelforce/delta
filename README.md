@@ -14,14 +14,9 @@ assets/img/         logo, favicons, social sharing image
 .nojekyll           tells GitHub Pages to serve the files as they are
 ```
 
-## Still to add
+## Placeholders
 
-The items below are shown on the site as **yellow boxes with dashed borders** so they are easy to spot. You can also search the code for `placeholder`.
-
-| What | Where |
-|---|---|
-| Email address | `index.html`, Contact section (look for `EMAIL:`), and `privacy.html` |
-| Project images (optional) | `index.html`, Selected work section (see below) |
+All content has been supplied. If you need a temporary placeholder later, wrap the text in `<span class="placeholder">…</span>`. It then shows as a yellow box with a dashed border so it can't be missed.
 
 ## Preview on your own computer
 
