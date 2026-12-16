@@ -781,6 +781,8 @@ html:not(.js) .twist-btn { display: none; }
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
+.project-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.project-links .project-link { margin-top: 0; }
 .project-link {
   align-self: flex-start;
   margin-top: auto;
