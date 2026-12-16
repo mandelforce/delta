@@ -20,11 +20,7 @@ The items below are shown on the site as **yellow boxes with dashed borders** so
 
 | What | Where |
 |---|---|
-| **Logo**: the original PNG | Save it as `assets/img/delta-logo.png`. It then replaces the temporary text logo everywhere automatically. |
 | Email address | `index.html`, Contact section (look for `EMAIL:`), and `privacy.html` |
-| LinkedIn profile | `index.html`, Contact section (look for `LINKEDIN:`) |
-| KvK number | `index.html` footer and `privacy.html` footer |
-| Portrait | `index.html`, About section (look for `PORTRAIT:`) |
 | Project images (optional) | `index.html`, Selected work section (see below) |
 
 ## Preview on your own computer
@@ -77,7 +73,7 @@ All text is in `index.html`. Each section begins with a clearly marked comment, 
   <img src="assets/img/projects/zenctuary.jpg" alt="Short description of the image" loading="lazy">
   ```
 - **Add a talk or workshop:** copy one `<li>` in the `talk-list` and change the three parts: who, what (can be left empty) and where.
-- **Add the portrait:** save it as `assets/img/christian-roth.jpg` (portrait format, 4:5, around 1000 × 1250 pixels), then replace the `portrait-placeholder` block with the `<img>` line given in the comment above it.
+- **Replace the portrait or logo:** overwrite `assets/img/christian-roth.jpg` (4:5 portrait format, around 800 × 1000 pixels) or `assets/img/delta-logo.png` (about 760 pixels wide, transparent background), keeping the file names. The full-size originals are kept in `assets/img/source/`.
 - **Colours and fonts:** these are set once at the top of `css/style.css` under "Tokens".
 
 If you add analytics, a contact form, embedded videos or other outside services later, update `privacy.html` to match.

@@ -862,7 +862,7 @@ a:hover { color: var(--red); }
   gap: 2rem 3rem;
   align-items: start;
 }
-.footer-brand .logo-img { height: 64px; }
+.footer-brand .logo-img { height: 84px; }
 .footer-tagline { margin-top: 1rem; font-weight: 700; }
 .footer-legal { font-style: normal; color: var(--muted); }
 .footer-legal strong { color: var(--ink); }
