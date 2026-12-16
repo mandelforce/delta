@@ -91,6 +91,20 @@
       '</div>';
   }
 
+  // Text boxes: handle Enter and the submit button ourselves. Inside a sandboxed frame
+  // (such as a published artifact) the browser blocks real form submission and never
+  // fires "submit", so the pages would ignore what visitors type.
+  function submitForm(form) { form.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); }
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" || e.isComposing || !e.target.form || e.target.tagName !== "INPUT") return;
+    e.preventDefault(); submitForm(e.target.form);
+  });
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("form button");
+    if (!b || (b.getAttribute("type") || "submit") !== "submit") return;
+    e.preventDefault(); submitForm(b.form);
+  });
+
   // Helpers for the idea scripts
   var live = document.createElement("p");
   live.className = "visually-hidden";
