@@ -7,6 +7,7 @@ It's a plain static site made of HTML, CSS and a little JavaScript. There is no 
 ```
 index.html          the whole one-page site (all sections)
 privacy.html        privacy statement
+favicon.ico         Δ icon at the site root (some browsers and Google ask for this file)
 404.html            "page not found" page
 .htaccess           server settings: HTTPS, redirects, caching
 .github/workflows/  automatic upload to all-inkl
