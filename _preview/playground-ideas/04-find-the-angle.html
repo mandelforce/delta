@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Find the angle · Δ playground idea 4</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  #view { touch-action: pan-y; cursor: ew-resize; outline: none; }
+  #view:focus-visible .track { stroke: var(--red); stroke-opacity: 1; }
+  .shard { stroke: var(--paper); stroke-width: 2; stroke-linejoin: round; }
+  .track { fill: none; stroke: var(--ink); stroke-opacity: .2; stroke-width: 2; }
+  .tick { stroke: var(--ink); stroke-opacity: .35; stroke-width: 2; }
+  .knob { fill: var(--ink); stroke: var(--paper); stroke-width: 3; transition: fill .2s; }
+  #view:hover .knob, .is-dragging .knob { fill: var(--red); }
+  .shadow { fill: var(--ink); opacity: .06; }
+  .aligned .shadow { opacity: .1; }
+  .hint { font: 700 13px var(--font-body); fill: var(--muted); letter-spacing: .04em; }
+  .aligned .hint { opacity: 0; }
+</style>
+</head>
+<body data-idea="04-find-the-angle">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="view" viewBox="0 0 520 540" tabindex="0" role="slider"
+           aria-label="Point of view" aria-valuemin="-80" aria-valuemax="80" aria-valuenow="55">
+        <ellipse class="shadow" cx="260" cy="430" rx="190" ry="14"/>
+        <g id="shards"></g>
+        <path class="track" d="M110 500 Q260 470 410 500"/>
+        <line class="tick" x1="260" y1="478" x2="260" y2="492"/>
+        <circle class="knob" id="knob" r="9" cx="260" cy="485"/>
+        <text class="hint" x="260" y="528" text-anchor="middle">‹ drag sideways ›</text>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Doesn’t make sense yet? Try another point of view.</p>
+        <span class="pg-btns"><button class="pg-btn" type="button" id="reset" hidden>Scatter again <span aria-hidden="true">↺</span></button></span>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script>
+{
+  const svg = document.getElementById("view"), layer = document.getElementById("shards");
+  const cap = document.getElementById("cap"), corner = document.getElementById("corner"), knob = document.getElementById("knob");
+  const resetBtn = document.getElementById("reset");
+  const L = Lattice, U = 74, D = 800, C = { x: 260, y: 250 };
+  const COLORS = { big: "#BE1E2D", trapA: "#9E1015", rhoA: "#C9CBCD", trapB: "#7A0E0E", rhoB: "#DCDDDE", smA: "#DA6D40", smB: "#EE9A8B" };
+  // depth of each shard (towards the viewer is negative)
+  const DEPTH = { big: -150, trapA: 170, rhoA: -60, trapB: 40, rhoB: 230, smA: -230, smB: 110 };
+  const START = 55;
+  let yaw = START, solved = false, stopTween = () => {};
+
+  // Build shards: 2D outline of each piece, centred on the Δ, pushed to its depth
+  const shards = L.PIECES.map(p => {
+    const loop = outline(p.cells).map(v => { const q = L.toXY(v, U); return { x: q.x - 2 * U, y: q.y + (4 * L.H * U) / 2 }; });
+    const z = DEPTH[p.id], k = (D + z) / D; // scale so that from the front it lines up exactly
+    return { id: p.id, pts: loop.map(q => ({ x: q.x * k, y: q.y * k, z })), el: PG.el("path", { "class": "shard", fill: COLORS[p.id] }, layer) };
+  });
+  function outline(cells) { // same idea as in the tangram engine: boundary edges, chained
+    const cnt = {}, edges = [];
+    cells.forEach(c => { for (let i = 0; i < 3; i++) { const a = c[i], b = c[(i + 1) % 3], k1 = a + ">" + b, k2 = b + ">" + a; if (cnt[k2]) cnt[k2]--; else { cnt[k1] = (cnt[k1] || 0) + 1; edges.push([a, b, k1]); } } });
+    const open = edges.filter(e => cnt[e[2]] > 0), next = {};
+    open.forEach(e => { next[e[0].join(",")] = e; });
+    const loop = [open[0][0]]; let cur = open[0];
+    for (let n = 1; n < open.length; n++) { cur = next[cur[1].join(",")]; loop.push(cur[0]); }
+    return loop;
+  }
+
+  function render() {
+    const t = yaw * Math.PI / 180, cs = Math.cos(t), sn = Math.sin(t);
+    const drawn = shards.map(s => {
+      let zs = 0;
+      const pts = s.pts.map(p => {
+        const x = p.x * cs + p.z * sn, z = -p.x * sn + p.z * cs, f = D / (D + z);
+        zs += z;
+        return (C.x + x * f).toFixed(1) + " " + (C.y + p.y * f).toFixed(1);
+      });
+      s.el.setAttribute("d", "M" + pts.join(" L") + " Z");
+      return { s, z: zs / pts.length };
+    });
+    drawn.sort((a, b) => b.z - a.z).forEach(d => layer.appendChild(d.s.el));
+    // knob along the track
+    const u = (yaw + 80) / 160, x = 110 + 300 * u, y = (1 - u) * (1 - u) * 500 + 2 * (1 - u) * u * 470 + u * u * 500;
+    knob.setAttribute("cx", x.toFixed(1)); knob.setAttribute("cy", y.toFixed(1));
+    svg.setAttribute("aria-valuenow", Math.round(yaw));
+    svg.setAttribute("aria-valuetext", Math.abs(yaw) < 1 ? "Front view. The shards form the Δ." :
+      Math.round(Math.abs(yaw)) + " degrees to the " + (yaw > 0 ? "right" : "left") + ". The shards look scattered.");
+  }
+  function status() {
+    const a = Math.abs(yaw);
+    corner.classList.toggle("aligned", solved);
+    if (solved) {
+      cap.innerHTML = "<strong>There it is.</strong> Some things only make sense from where someone else stands.";
+      resetBtn.hidden = false;
+    } else cap.textContent = a < 12 ? "Almost…" : a < 30 ? "Something is taking shape." : "Doesn’t make sense yet? Try another point of view.";
+  }
+  function setYaw(v, fromUser) {
+    yaw = Math.max(-80, Math.min(80, v));
+    if (fromUser && solved && Math.abs(yaw) > 2) solved = false;
+    render(); status();
+  }
+  function settle() {
+    if (Math.abs(yaw) < 5 && !solved) {
+      const from = yaw;
+      stopTween();
+      stopTween = PG.tween(350, e => { yaw = from * (1 - e); render(); }, () => { yaw = 0; solved = true; render(); status(); PG.announce("There it is. The shards form the Δ."); });
+    }
+  }
+
+  let drag = null;
+  svg.addEventListener("pointerdown", e => {
+    if (e.button > 0) return;
+    stopTween();
+    drag = { x: e.clientX, yaw, id: e.pointerId, w: svg.getBoundingClientRect().width };
+    corner.classList.add("is-dragging");
+  });
+  window.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    if (Math.abs(dx) > 4 && !drag.cap) { drag.cap = true; svg.setPointerCapture(e.pointerId); }
+    setYaw(drag.yaw + dx / drag.w * 140, true);
+  });
+  function end(e) { if (!drag || e.pointerId !== drag.id) return; drag = null; corner.classList.remove("is-dragging"); settle(); }
+  window.addEventListener("pointerup", end);
+  window.addEventListener("pointercancel", end);
+  svg.addEventListener("keydown", e => {
+    const step = e.shiftKey ? 10 : 3;
+    if (e.key === "ArrowLeft" || e.key === "ArrowDown") setYaw(yaw - step, true);
+    else if (e.key === "ArrowRight" || e.key === "ArrowUp") setYaw(yaw + step, true);
+    else if (e.key === "Home") setYaw(0, true);
+    else return;
+    e.preventDefault(); settle();
+  });
+  resetBtn.addEventListener("click", () => {
+    solved = false; resetBtn.hidden = true;
+    const from = yaw, to = Math.random() < .5 ? -START : START;
+    stopTween = PG.tween(700, e => { yaw = from + (to - from) * e; render(); }, status);
+  });
+  render(); status();
+}
+</script>
+</body>
+</html>

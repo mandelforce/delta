@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triangle poem · Δ playground idea 16</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  .tri { cursor: pointer; outline: none; }
+  .tri path { stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; transition: transform .6s var(--ease); transform-box: view-box; }
+  .tri:hover path { stroke: rgba(23,23,23,.4); }
+  .tri:focus-visible path { stroke: var(--ink); stroke-width: 4; }
+  .tri text { font: 800 18px var(--font-body); fill: #fff; pointer-events: none; }
+  .poem { font: 800 34px var(--font-display); font-stretch: 78%; fill: var(--ink); }
+  .poem tspan.w1 { fill: var(--red); }
+  .hint { font: 700 13px var(--font-body); fill: var(--muted); letter-spacing: .06em; }
+  @container (max-width: 760px) { .tri text { font-size: 24px; } .poem { font-size: 40px; } .hint { font-size: 20px; } }
+</style>
+</head>
+<body data-idea="16-triangle-poem">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 420">
+        <text class="poem" id="poem" x="260" y="80" text-anchor="middle" aria-hidden="true"></text>
+        <g id="tris"></g>
+        <text class="hint" x="260" y="405" text-anchor="middle" aria-hidden="true">TAP A TRIANGLE TO TURN IT</text>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Three triangles, six words each. What will you say?</p>
+        <span class="pg-btns"><button class="pg-btn" type="button" id="shuffle">Surprise me</button></span>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script>
+{
+  const WORDS = [
+    ["We", "You", "I", "Children", "Strangers", "Players"],
+    ["play with", "question", "rewrite", "break", "learn from", "carry"],
+    ["the rules", "the story", "our doubts", "the future", "the silence", "each other"]
+  ];
+  const COLORS = ["#BE1E2D", "#9E1015", "#7A0E0E"], CX = [92, 260, 428], CY = 250, R = 92;
+  const k = [0, 0, 0], tris = [], cap = document.getElementById("cap"), poem = document.getElementById("poem");
+  let turns = 0, timer = null;
+  WORDS.forEach((list, i) => {
+    const g = PG.el("g", { "class": "tri", tabindex: "0", role: "button" }, document.getElementById("tris"));
+    const pts = [0, 1, 2].map(j => { const a = (-90 + j * 120) * Math.PI / 180; return (CX[i] + R * Math.cos(a)).toFixed(1) + " " + (CY + R * Math.sin(a)).toFixed(1); });
+    const p = PG.el("path", { d: "M" + pts.join(" L") + " Z", fill: COLORS[i] }, g);
+    p.style.transformOrigin = `${CX[i]}px ${CY}px`;
+    const t = PG.el("text", { x: CX[i], y: CY + 8, "text-anchor": "middle" }, g);
+    g.addEventListener("click", () => turn(i));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(i); } });
+    tris.push({ g, p, t });
+  });
+  function sentence() { return WORDS.map((l, i) => l[k[i] % 6]).join(" ") + "."; }
+  function render() {
+    tris.forEach((o, i) => {
+      o.p.style.transform = `rotate(${k[i] * 60}deg)`;
+      const w = WORDS[i][k[i] % 6];
+      o.t.textContent = "";
+      // two-word phrases on two lines so they fit inside the triangle
+      const parts = w.split(" ");
+      parts.forEach((part, j) => { const ts = PG.el("tspan", { x: CX[i], dy: j === 0 ? (parts.length > 1 ? "-0.45em" : "0") : "1.1em" }, o.t); ts.textContent = part; });
+      o.g.setAttribute("aria-label", "Word " + (i + 1) + ": " + w + ". Press Enter to turn.");
+    });
+    poem.textContent = sentence();
+  }
+  function turn(i) {
+    k[i]++; turns++; render();
+    cap.textContent = sentence();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (turns < 2) return;
+      cap.innerHTML = "";
+      const st = document.createElement("strong"); st.textContent = "You wrote that. ";
+      cap.append(st, "216 sentences were possible. This one means something to you, or you’d have kept turning.");
+      PG.announce(sentence() + " " + cap.textContent);
+    }, 1600);
+  }
+  document.getElementById("shuffle").addEventListener("click", () => {
+    [0, 1, 2].forEach(i => { k[i] += 1 + Math.floor(Math.random() * 5); }); turns += 2; render();
+    cap.textContent = sentence(); clearTimeout(timer);
+    timer = setTimeout(() => { cap.innerHTML = "<strong>Chance wrote that one.</strong> Does it mean anything? If it does, the meaning is yours."; }, 1400);
+  });
+  render();
+}
+</script>
+</body>
+</html>

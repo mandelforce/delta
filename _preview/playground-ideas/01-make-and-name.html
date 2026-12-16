@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make &amp; name · Δ playground idea 1</title>
+<link rel="stylesheet" href="shared/frame.css">
+<link rel="stylesheet" href="shared/tangram.css">
+<style>
+  .pg-bar { flex-direction: column; align-items: stretch; min-height: 6rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: space-between; }
+</style>
+</head>
+<body data-idea="01-make-and-name">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 500" role="group" aria-labelledby="t d">
+        <title id="t">Δ tangram</title>
+        <desc id="d">A delta made of seven pieces. Move the pieces to build something, then give it a name.</desc>
+        <path class="tg-ghost" id="ghost"/>
+        <g id="layer"></g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap">Pull a piece out. Tap it to turn.</p>
+        <div class="row">
+          <form class="tg-form" id="form" hidden>
+            <label for="name">What did you make?</label>
+            <input id="name" maxlength="40" autocomplete="off" placeholder="a bird, a bridge, my team…">
+            <button class="pg-btn" type="submit">Name it</button>
+          </form>
+        </div>
+        <div class="row">
+          <span></span>
+          <span class="pg-btns">
+            <button class="pg-btn" type="button" id="flip" hidden>Flip <span aria-hidden="true">⇋</span></button>
+            <button class="pg-btn" type="button" id="reset" hidden>Back to Δ <span aria-hidden="true">↺</span></button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script src="shared/tangram.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), corner = document.getElementById("corner");
+  const cap = document.getElementById("cap"), form = document.getElementById("form"), input = document.getElementById("name");
+  const flipBtn = document.getElementById("flip"), resetBtn = document.getElementById("reset");
+  const S = 72, O = { x: 116, y: 375 };
+  let named = "", touched = false;
+
+  const tg = Tangram.create({
+    svg, layer: document.getElementById("layer"), unit: S, origin: O,
+    bounds: { x0: 30, x1: 490, y0: 30, y1: 470 },
+    onChange(api, why) {
+      const off = api.offHome();
+      corner.classList.toggle("is-changed", off);
+      resetBtn.hidden = !off;
+      flipBtn.hidden = !touched;
+      if (why === "home") { named = ""; input.value = ""; form.hidden = true; cap.textContent = "Pull a piece out. Tap it to turn."; return; }
+      if (!off) return;
+      if (named && why !== "named") { named = ""; }
+      if (!named) {
+        form.hidden = false;
+        cap.textContent = "Keep going. When it looks like something, name it.";
+      }
+    },
+    onStart() { touched = true; flipBtn.hidden = false; }
+  });
+  document.getElementById("ghost").setAttribute("d", tg.outlinePath(Lattice.PIECES.flatMap(p => p.cells)));
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    let v = input.value.trim().replace(/\s+/g, " ");
+    if (!v) { input.focus(); return; }
+    v = v.charAt(0).toUpperCase() + v.slice(1);
+    if (!/[.!?]$/.test(v)) v += ".";
+    named = v;
+    cap.textContent = "";
+    const q = document.createElement("strong"); q.textContent = "“" + v + "” ";
+    cap.append(q, "Same seven pieces as the Δ. The meaning is yours.");
+    PG.announce(cap.textContent);
+  });
+  flipBtn.addEventListener("click", () => {
+    const p = tg.active() || tg.byId.big;
+    tg.flip(p);
+  });
+  resetBtn.addEventListener("click", () => { tg.home(); resetBtn.hidden = true; flipBtn.hidden = true; touched = false; });
+}
+</script>
+</body>
+</html>

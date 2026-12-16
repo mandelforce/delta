@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What do you see? · Δ playground idea 13</title>
+<link rel="stylesheet" href="shared/frame.css">
+<link rel="stylesheet" href="shared/tangram.css">
+<style>
+  .pg-bar { flex-direction: column; align-items: stretch; min-height: 6.5rem; }
+  .chips { margin: 0; }
+  #world { transform-origin: 260px 236px; transition: transform .9s var(--ease); }
+  #world.over { transform: rotate(180deg); }
+  #world.over .tg-piece { pointer-events: none; }
+  .cue { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .cue.soft { stroke-opacity: .35; stroke-width: 2; }
+  .cue-fill { stroke: none; }
+  .cues path, .cues circle, .cues line { stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1.2s var(--ease) forwards; }
+  .cues .cue-fill { animation: fade .8s var(--ease) forwards; opacity: 0; stroke-dasharray: none; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes fade { to { opacity: 1; } }
+  .rm .cues path, .rm .cues circle, .rm .cues line { stroke-dashoffset: 0; opacity: 1; }
+  .word { font: 800 34px var(--font-display); font-stretch: 80%; fill: var(--red); }
+  .tg-form { margin-top: .2rem; }
+</style>
+</head>
+<body data-idea="13-what-do-you-see">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 470" role="group" aria-labelledby="t d">
+        <title id="t">What do you see?</title>
+        <desc id="d">Seven triangles arranged in a V shape. Say what you see, and the picture becomes it.</desc>
+        <g class="cues" id="cues"></g>
+        <g id="world"><g id="layer"></g></g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite"><strong>What do you see?</strong></p>
+        <div class="chips" id="chips" role="group" aria-label="What do you see?"></div>
+        <form class="tg-form" id="form" hidden>
+          <label for="own">I see</label>
+          <input id="own" maxlength="30" autocomplete="off" placeholder="a crown, a hug, my week…">
+          <button class="pg-btn" type="submit">That’s it</button>
+        </form>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script src="shared/shapes.js"></script>
+<script src="shared/tangram.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), world = document.getElementById("world"), cues = document.getElementById("cues");
+  const cap = document.getElementById("cap"), chips = document.getElementById("chips"), form = document.getElementById("form"), own = document.getElementById("own");
+  const S = 60, O = { x: 140, y: 340 }, C = { x: 260, y: 236 };
+  const tg = Tangram.create({ svg, layer: document.getElementById("layer"), unit: S, origin: O, bounds: { x0: 24, x1: 496, y0: 24, y1: 450 } });
+  // place the pieces as the V ("bird") outline, centred
+  const bird = SHAPES.find(s => s.id === "bird"), cells = Lattice.parse(bird.rows);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  cells.forEach(c => c.forEach(v => { const q = Lattice.toXY(v, S); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
+  const f = Lattice.fromXY(C.x - O.x - (x0 + x1) / 2, C.y - O.y - (y0 + y1) / 2, S), off = Lattice.nearestPoint(f[0], f[1]);
+  svg.classList.remove("tg-ready");
+  tg.setSolution(Lattice.solve(cells, 1)[0], off, "set");
+  // the shape's box on screen
+  const B = { x0: O.x + x0 + Lattice.toXY(off, S).x, x1: O.x + x1 + Lattice.toXY(off, S).x, y0: O.y + y0 + Lattice.toXY(off, S).y, y1: O.y + y1 + Lattice.toXY(off, S).y };
+  B.cx = (B.x0 + B.x1) / 2;
+  setTimeout(() => svg.classList.add("tg-ready"), 60);
+
+  // Readings: the little details that make the shape "become" the thing.
+  const top = B.y0, tip = B.y1, cx = B.cx;          // upright: a V
+  const apex = 2 * C.y - tip, base = 2 * C.y - top; // turned over: a Λ
+  const READ = {
+    up: [
+      { w: "A bird", say: "a bird", cue: `<path class="cue" d="M${B.x1 + 6} ${top - 34} q10 -10 20 0 q10 -10 20 0"/><path class="cue" d="M${B.x1 - 56} ${top - 64} q7 -7 14 0 q7 -7 14 0"/><path class="cue soft" d="M30 ${tip + 70} q60 -26 120 0 t120 0 t120 0 t120 0"/>` },
+      { w: "A cup", say: "a cup", cue: `<path class="cue soft" d="M${cx - 34} ${top - 14} q-12 -20 0 -40 t0 -40"/><path class="cue soft" d="M${cx} ${top - 10} q-12 -20 0 -40 t0 -40"/><path class="cue soft" d="M${cx + 34} ${top - 14} q-12 -20 0 -40 t0 -40"/><ellipse class="cue" cx="${cx}" cy="${tip + 16}" rx="120" ry="12"/>` },
+      { w: "A valley", say: "a valley", cue: `<circle class="cue-fill" cx="${cx}" cy="${top + 52}" r="26" fill="#DA6D40"/><path class="cue soft" d="M10 ${top + 2} L${B.x0 + 14} ${top + 2}"/><path class="cue soft" d="M${B.x1 - 14} ${top + 2} L510 ${top + 2}"/>` }
+    ],
+    over: [
+      { w: "A tent", say: "a tent", cue: `<path class="cue-fill" fill="#7A0E0E" d="M${cx} ${base - 88} L${cx + 30} ${base} L${cx - 30} ${base} Z"/><path class="cue soft" d="M20 ${base + 2} L500 ${base + 2}"/><circle class="cue-fill" fill="#171717" cx="80" cy="70" r="3"/><circle class="cue-fill" fill="#171717" cx="440" cy="60" r="2.5"/><circle class="cue-fill" fill="#171717" cx="400" cy="130" r="2"/>` },
+      { w: "A mountain", say: "a mountain", cue: `<circle class="cue-fill" fill="#DA6D40" cx="${cx + 120}" cy="${apex + 40}" r="30"/><path class="cue" d="M${cx} ${apex} L${cx} ${apex - 54}"/><path class="cue-fill" fill="#BE1E2D" d="M${cx} ${apex - 54} L${cx + 30} ${apex - 44} L${cx} ${apex - 34} Z"/><path class="cue soft" d="M20 ${base + 2} L500 ${base + 2}"/>` },
+      { w: "An arrow", say: "an arrow", cue: `<path class="cue soft" d="M${cx - 50} ${base + 16} L${cx - 50} ${base + 70}"/><path class="cue soft" d="M${cx} ${base + 10} L${cx} ${base + 90}"/><path class="cue soft" d="M${cx + 50} ${base + 16} L${cx + 50} ${base + 70}"/>` }
+    ]
+  };
+  let side = "up", firstSeen = null;
+  function setChips() {
+    chips.innerHTML = READ[side].map((r, i) => `<button class="chip" type="button" data-i="${i}">${r.w}</button>`).join("") + `<button class="chip" type="button" data-i="own">Something else…</button>`;
+  }
+  function wordCue(text) {
+    const t = PG.el("text", { "class": "word cue-fill", x: cx, y: side === "up" ? tip + 70 : base + 64, "text-anchor": "middle" });
+    t.textContent = "“" + text + "”"; return t;
+  }
+  function choose(say, cueHTML, label) {
+    const thing = label ? "meaning" : say.replace(/^(a|an|the|my) /i, "");
+    cues.innerHTML = cueHTML || "";
+    if (label) cues.append(wordCue(label));
+    chips.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", "false"));
+    form.hidden = true;
+    cap.innerHTML = "";
+    const st = document.createElement("strong");
+    if (side === "up") {
+      firstSeen = say;
+      st.textContent = "You saw " + say + ". ";
+      cap.append(st, "It’s seven triangles. The " + thing + " came from you.");
+      chips.innerHTML = `<button class="chip" type="button" id="turn">Turn it over <span aria-hidden="true">↻</span></button>`;
+      document.getElementById("turn").addEventListener("click", turnOver);
+    } else {
+      st.textContent = say.charAt(0).toUpperCase() + say.slice(1) + ". ";
+      cap.append(st, "Same pieces that were " + firstSeen + ". Meaning isn’t in the shape. It’s in whoever looks.");
+      chips.innerHTML = `<button class="chip" type="button" id="again">Start again <span aria-hidden="true">↺</span></button>`;
+      document.getElementById("again").addEventListener("click", restart);
+    }
+    PG.announce(cap.textContent);
+    chips.querySelector("button").focus({ preventScroll: true });
+  }
+  function turnOver() {
+    side = "over"; cues.innerHTML = ""; world.classList.add("over");
+    document.getElementById("d").textContent = "The same seven triangles, turned over: now a Λ shape. What do you see now?";
+    cap.innerHTML = "<strong>And now?</strong>"; setChips(); chips.querySelector("button").focus({ preventScroll: true });
+  }
+  function restart() { side = "up"; cues.innerHTML = ""; world.classList.remove("over"); cap.innerHTML = "<strong>What do you see?</strong>"; setChips(); }
+  chips.addEventListener("click", e => {
+    const b = e.target.closest(".chip[data-i]"); if (!b) return;
+    if (b.dataset.i === "own") { form.hidden = false; own.value = ""; own.focus(); b.setAttribute("aria-pressed", "true"); return; }
+    const r = READ[side][+b.dataset.i]; choose(r.say, r.cue);
+  });
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const v = own.value.trim().replace(/\s+/g, " ").replace(/[.!?]+$/, "");
+    if (!v) return own.focus();
+    choose("“" + v + "”", "", v);
+  });
+  setChips();
+}
+</script>
+</body>
+</html>

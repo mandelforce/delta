@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>It comes alive, v2 · Δ playground idea 18</title>
+<link rel="stylesheet" href="shared/frame.css">
+<link rel="stylesheet" href="shared/tangram.css">
+<style>
+  .pg-bar { flex-direction: column; align-items: stretch; min-height: 7.2rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: space-between; }
+  .chips { margin: 0; }
+  .sub { margin: 0; font-size: .85rem; color: var(--muted); }
+  .cue { fill: none; stroke: var(--ink); stroke-opacity: .35; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .cue-ink { fill: var(--ink); fill-opacity: .45; }
+  .cue-text { font: 800 22px var(--font-display); fill: var(--ink); fill-opacity: .45; }
+  .glow { fill: url(#warm); }
+  .sun { fill: var(--warm); }
+  .label-word { font: 800 34px var(--font-display); font-stretch: 80%; fill: var(--ink); }
+  .label-by { font: 600 15px var(--font-body); fill: var(--muted); }
+  .smoke { fill: #C9CBCD; opacity: .6; }
+  .ray { stroke: var(--warm); stroke-width: 3; stroke-linecap: round; }
+  .cloud { fill: #fff; stroke: #DCDDDE; stroke-width: 2; }
+  .ground { stroke: #8FA77A; stroke-width: 2.5; stroke-linecap: round; }
+  .tuft { fill: none; stroke: #8FA77A; stroke-width: 2; stroke-linecap: round; }
+  .pg-bar.minimal { flex-direction: column; align-items: stretch; min-height: 3.2rem; justify-content: center; }
+  .ask { display: flex; gap: .4rem; }
+  .ask input { font: 700 18px var(--font-body); min-height: 44px; }
+  .ask .pg-btn { min-width: 44px; min-height: 44px; font-size: 1rem; }
+  .tongue { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .soil { stroke: #8a6f5a; stroke-width: 3; stroke-linecap: round; opacity: .6; }
+  .crumb { fill: #8a6f5a; opacity: .45; }
+  .stem { fill: none; stroke: #7E9C6A; stroke-width: 4; stroke-linecap: round; }
+  .leaf { fill: #8FA77A; }
+  .pollen { fill: #F2B544; stroke: var(--paper); stroke-width: 2; }
+</style>
+</head>
+<body data-idea="18-it-comes-alive-v2">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 500" role="group" aria-labelledby="t d">
+        <title id="t">It comes alive</title>
+        <desc id="d">A delta made of seven pieces. Move the pieces to build something, say what it is, and it starts to behave like what you named.</desc>
+        <defs><radialGradient id="warm"><stop offset="0" stop-color="#DA6D40" stop-opacity=".55"/><stop offset="1" stop-color="#DA6D40" stop-opacity="0"/></radialGradient></defs>
+        <g id="behind"></g>
+        <path class="tg-ghost" id="ghost"/>
+        <g id="alive"><g id="layer"></g></g>
+        <g id="front"></g>
+      </svg>
+      <div class="pg-bar minimal">
+        <p class="pg-cap" id="hint">Pull the Δ apart.</p>
+        <p class="visually-hidden" id="cap" aria-live="polite">Seven pieces of a delta. Pull a piece out and make something.</p>
+        <p class="visually-hidden" id="sub" hidden></p>
+        <div id="sugg" hidden style="display:none"></div>
+        <button type="button" id="flip" hidden style="display:none" tabindex="-1" aria-hidden="true"></button>
+        <form class="tg-form ask" id="form" hidden>
+          <label class="visually-hidden" for="name">What is it?</label>
+          <input id="name" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="What is it?">
+          <button class="pg-btn" type="submit" aria-label="That’s it">→</button>
+          <button class="pg-btn" type="button" id="reset" hidden>Reset <span aria-hidden="true">↺</span></button>
+        </form>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script src="shared/shapes.js"></script>
+<script src="shared/tangram.js"></script>
+<script>
+{
+  const L = Lattice, UNIT = 72, O = { x: 116, y: 375 };
+  const svg = document.getElementById("svg"), corner = document.getElementById("corner"), alive = document.getElementById("alive");
+  const hint = document.getElementById("hint"), cap = document.getElementById("cap"), sub = document.getElementById("sub"), form = document.getElementById("form"), input = document.getElementById("name");
+  const sugg = document.getElementById("sugg"), flipBtn = document.getElementById("flip"), resetBtn = document.getElementById("reset");
+  const behind = document.getElementById("behind"), front = document.getElementById("front");
+
+  // What a name makes the shape do. Order matters: the first match wins.
+  const BEHAVIOURS = [
+    ["slither", /snake|serpent|python|cobra|viper/],
+    ["inch", /worm|caterpillar|larva|\bslug/],
+    ["fly", /bird|eagle|crow|swan|dove|plane|kite|butterfly|dragon|angel|owl|gull|duck|wing|\bbat\b|parrot|hawk|goose|\bbee\b|moth|pigeon|phoenix|\bfly\b/],
+    ["swim", /fish|whale|shark|dolphin|submarine|\bseal\b|octopus|turtle|\bray\b|mermaid|seahorse|swim/],
+    ["bob", /boat|ship|sail|yacht|canoe|ferry|raft|\bark\b/],
+    ["beat", /heart|love|kiss/],
+    ["launch", /rocket|arrow|spaceship|ufo|\bjet\b|firework/],
+    ["sunrise", /mountain|hill|volcano|pyramid|island|landscape|valley|sunset|sunrise|alps|rainbow/],
+    ["glow", /lighthouse|lamp|lantern|candle|fire|torch/],
+    ["home", /house|home|tent|castle|church|temple|\bhut\b|cabin|camp|tower|barn|cottage|village|school|igloo/],
+    ["bloom", /flower|blossom|bloom|rose|tulip|daisy|lily|orchid|petal|poppy|lotus/],
+    ["grow", /tree|plant|forest|seed|cactus|leaf|bush|garden|mushroom/],
+    ["chat", /people|team|friends|family|\bus\b|\bwe\b|crowd|couple|group|meeting|conversation/],
+    ["dance", /person|\bme\b|dancer|\bman\b|woman|child|\bkid|robot|\bcat\b|\bdog\b|\bfox\b|horse|monster|giraffe|rabbit|bunny|bear|dino|elephant|penguin|frog|baby|girl|\bboy\b|king|queen|alien|\bi\b/],
+    ["drive", /\bcar\b|train|\bbus\b|bike|bicycle|tractor|truck|wagon|\btank\b|\bvan\b|taxi/],
+    ["sleep", /moon|night|sleep|dream|cloud|\bbed\b|tired/],
+    ["rain", /rain|storm|waterfall|shower|umbrella/],
+    ["spin", /star|\bsun\b|wheel|diamond|crystal|\bgem\b|snow|flake|windmill|planet|galaxy/]
+  ];
+  const RUDE = /fuck|shit|dick|cock|penis|pussy|cunt|nazi|hitler|porn|\bsex/;
+  const GUESS_WORD = { boat: "boat", bird: "bird", bridge: "bridge", mountains: "mountain", tent: "tent", delta: "" };
+  let named = false, anims = [], timers = [];
+
+  const tg = Tangram.create({
+    svg, layer: document.getElementById("layer"), unit: UNIT, origin: O,
+    bounds: { x0: 30, x1: 490, y0: 30, y1: 470 },
+    onChange(api, why) {
+      const off = api.offHome();
+      corner.classList.toggle("is-changed", off);
+      resetBtn.hidden = !off;
+      if (why === "home") { hint.hidden = false; stop(); form.hidden = true; sugg.hidden = true; sub.hidden = true; cap.textContent = "Pull the Δ apart. Make something."; return; }
+      if (!off) return;
+      form.hidden = false; sugg.hidden = false;
+      if (!named) suggest();
+    },
+    onStart() { hint.hidden = true; flipBtn.hidden = false; if (named) stop(); }
+  });
+  document.getElementById("ghost").setAttribute("d", tg.outlinePath(L.PIECES.flatMap(p => p.cells)));
+  // each piece gets an inner group, so it can move without disturbing its place on the grid
+  tg.pieces.forEach(p => { const w = PG.el("g", {}); p.g.insertBefore(w, p.g.firstChild); w.appendChild(p.g.querySelector("path")); p.w = w; });
+
+  /* ---------- geometry: from the page (global) to a piece's own coordinates ---------- */
+  const rotV = (v, deg) => { const r = deg * Math.PI / 180, c = Math.cos(r), s = Math.sin(r); return { x: v.x * c - v.y * s, y: v.x * s + v.y * c }; };
+  function T(p) { const q = L.toXY(p.st.t, UNIT); return { x: O.x + q.x, y: O.y + q.y }; }
+  function toGlobal(p, v) { const r = rotV(v, -60 * p.st.j), t = T(p); return { x: t.x + p.st.F * r.x, y: t.y + r.y }; }
+  function vecToLocal(p, d) { return rotV({ x: p.st.F * d.x, y: d.y }, 60 * p.st.j); }
+  function toLocal(p, g) { const t = T(p); return vecToLocal(p, { x: g.x - t.x, y: g.y - t.y }); }
+  function centre(p) { return toGlobal(p, (q => ({ x: q.x, y: q.y }))(L.toXY(L.centroid(p.def.cells), UNIT))); }
+  // animate one piece with frames written in page terms: move (dx, dy), turn (rot°) and scale around point h
+  function move(p, frames, h, opts) {
+    if (PG.reduced) return;
+    const lh = toLocal(p, h);
+    const kf = frames.map(f => {
+      const ld = vecToLocal(p, { x: f.dx || 0, y: f.dy || 0 });
+      return { transform: `translate(${ld.x.toFixed(1)}px,${ld.y.toFixed(1)}px) translate(${lh.x.toFixed(1)}px,${lh.y.toFixed(1)}px) rotate(${((f.rot || 0) * p.st.F).toFixed(1)}deg) scale(${f.s || 1}) translate(${(-lh.x).toFixed(1)}px,${(-lh.y).toFixed(1)}px)` };
+    });
+    anims.push(p.w.animate(kf, Object.assign({ duration: 1000, iterations: Infinity, easing: "ease-in-out" }, opts)));
+  }
+  function moveAll(frames, origin, opts) {
+    if (PG.reduced) return;
+    alive.style.transformOrigin = `${origin.x}px ${origin.y}px`; alive.style.transformBox = "view-box";
+    anims.push(alive.animate(frames, Object.assign({ duration: 2600, iterations: Infinity, easing: "ease-in-out" }, opts)));
+  }
+  function stop() {
+    named = false; anims.forEach(a => a.cancel()); anims = []; timers.forEach(clearTimeout); timers = [];
+    behind.innerHTML = ""; front.innerHTML = ""; sub.hidden = true;
+  }
+
+  /* ---------- a gentle guess, from how much the arrangement overlaps known outlines ---------- */
+  function guess() {
+    const mine = Object.keys(tg.cellKeys().keys).map(k => k.split("|").map(v => v.split(",").map(n => Math.round(+n))));
+    const set = new Set(mine.map(L.key)), mc = L.centroid(mine);
+    // still mostly the Δ? then it's too early to guess
+    if (L.PIECES.flatMap(p => p.cells).filter(c => set.has(L.key(c))).length >= 12) return "";
+    let best = null, score = 0;
+    SHAPES.forEach(s => {
+      if (s.id === "delta") return;
+      const cells = L.parse(s.rows), sc = L.centroid(cells);
+      const base = L.nearestPoint(mc[0] - sc[0], mc[1] - sc[1]);
+      for (let da = -1; da <= 1; da++) for (let db = -1; db <= 1; db++) {
+        const n = cells.filter(c => set.has(L.key(c.map(v => [v[0] + base[0] + da, v[1] + base[1] + db])))).length / 16;
+        if (n > score) { score = n; best = s.id; }
+      }
+    });
+    return score >= .8 ? GUESS_WORD[best] : "";
+  }
+  function suggest() {
+    const g = guess();
+    const words = [g, "bird", "fish", "heart", "house", "rocket", "person"].filter((w, i, a) => w && a.indexOf(w) === i).slice(0, 6);
+    sugg.innerHTML = words.map(w => `<button class="chip" type="button">${w}</button>`).join("");
+    cap.textContent = g ? "Looks a bit like a " + g + " to me. But you decide: what is it?" : "When it looks like something, say what it is.";
+  }
+  sugg.addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { input.value = b.textContent; name(); } });
+
+  /* ---------- the payoff ---------- */
+  function name() {
+    const v = input.value.trim().replace(/\s+/g, " ").replace(/[.!?]+$/, "");
+    if (!v) return input.focus();
+    const low = v.toLowerCase();
+    if (RUDE.test(low)) { stop(); cap.textContent = "Let’s keep it friendly. What else could it be?"; input.select(); return; }
+    stop(); named = true;
+    const ps = tg.pieces.map(p => ({ p, c: centre(p) }));
+    const xs = ps.map(o => o.c.x), ys = ps.map(o => o.c.y);
+    const B = { x0: Math.min(...xs) - 40, x1: Math.max(...xs) + 40, y0: Math.min(...ys) - 40, y1: Math.max(...ys) + 40 };
+    const C = { x: (B.x0 + B.x1) / 2, y: (B.y0 + B.y1) / 2 }, W = B.x1 - B.x0;
+    const hit = BEHAVIOURS.find(([, re]) => re.test(low)), kind = hit ? hit[0] : "breathe";
+    const byX = [...ps].sort((a, b) => a.c.x - b.c.x), byY = [...ps].sort((a, b) => a.c.y - b.c.y);
+    const add = (html, where = behind) => { where.insertAdjacentHTML("beforeend", html); };
+    // the real outline box of the pieces, in SVG units
+    const realBox = () => { const r = document.getElementById("layer").getBoundingClientRect(), m = svg.getScreenCTM().inverse(), pt = (x, y) => { const q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }, a = pt(r.left, r.top), b = pt(r.right, r.bottom); return { x0: a.x, y0: a.y, x1: b.x, y1: b.y }; };
+
+    ({
+      fly() {
+        let wings = ps.filter(o => Math.abs(o.c.x - C.x) > W * .2);
+        if (wings.length < 2) wings = [byX[0], byX[byX.length - 1]];
+        // all pieces of one wing turn together around a shared shoulder near the body
+        wings.forEach(o => { const left = o.c.x < C.x; move(o.p, [{ rot: 0 }, { rot: left ? 20 : -20 }], { x: C.x + (left ? -W * .12 : W * .12), y: C.y }, { duration: 420, direction: "alternate" }); });
+        moveAll([{ transform: "translateY(0)" }, { transform: "translateY(-20px)" }, { transform: "translateY(0)" }], C);
+        add(`<path class="cue" d="M${B.x1} ${B.y0 - 10} q10 -10 20 0 q10 -10 20 0"/><path class="cue" d="M${B.x0 - 30} ${B.y0 + 30} q8 -8 16 0 q8 -8 16 0"/>`);
+      },
+      swim() {
+        const tail = byX[0];
+        move(tail.p, [{ rot: -16 }, { rot: 16 }], { x: tail.c.x + 30, y: tail.c.y }, { duration: 500, direction: "alternate" });
+        moveAll([{ transform: "translateX(-14px)" }, { transform: "translateX(14px)" }], C, { duration: 3000, direction: "alternate" });
+        add(`<circle class="cue" cx="${B.x1 + 16}" cy="${B.y0 + 10}" r="6"/><circle class="cue" cx="${B.x1 + 30}" cy="${B.y0 - 16}" r="9"/><circle class="cue" cx="${B.x1 + 20}" cy="${B.y0 - 44}" r="5"/>`);
+      },
+      bob() {
+        const sail = byY[0];
+        move(sail.p, [{ rot: -6 }, { rot: 6 }], { x: sail.c.x, y: sail.c.y + 40 }, { duration: 1300, direction: "alternate" });
+        moveAll([{ transform: "rotate(-3deg)" }, { transform: "rotate(3deg) translateY(5px)" }], { x: C.x, y: B.y1 }, { duration: 1300, direction: "alternate" });
+        add(`<path class="cue" d="M${B.x0 - 50} ${B.y1 + 6} q30 -14 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/>`, front);
+      },
+      beat() {
+        ps.forEach(o => { const d = { x: (o.c.x - C.x) * .1, y: (o.c.y - C.y) * .1 }; move(o.p, [{}, { dx: d.x, dy: d.y }, {}, { dx: d.x * .5, dy: d.y * .5 }, {}, {}], o.c, { duration: 1100, easing: "ease-out" }); });
+        [-1, 1].forEach(sg => add(`<path class="cue" d="M${C.x + sg * (W / 2 + 14)} ${C.y - 16} l${sg * 16} -10 M${C.x + sg * (W / 2 + 18)} ${C.y + 4} l${sg * 18} 0 M${C.x + sg * (W / 2 + 14)} ${C.y + 24} l${sg * 16} 10"/>`));
+      },
+      launch() {
+        // no jump: the rocket stays put and flames flicker under its lowest pieces
+        const m = svg.getScreenCTM().inverse(), pt = (x, y) => { const q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); };
+        const bottoms = tg.pieces.map(p => { const r = p.g.getBoundingClientRect(), a = pt(r.left, r.top), z = pt(r.right, r.bottom); return { x: (a.x + z.x) / 2, y: z.y, w: z.x - a.x }; });
+        const lowest = Math.max(...bottoms.map(o => o.y));
+        const jets = bottoms.filter(o => o.y > lowest - 14).sort((a, b) => a.x - b.x).filter((o, i, arr) => i === 0 || o.x - arr[i - 1].x > 40).slice(0, 3);
+        const k = Math.max(.55, Math.min(1.35, W / 260, (494 - lowest) / 64)); // smaller when the shape sits low
+        add(jets.map(j => `<g transform="translate(${j.x.toFixed(1)} ${(j.y - 8).toFixed(1)}) scale(${k.toFixed(2)})"><g class="flame-in">
+          <path fill="#DA6D40" d="M-17 0 C-17 20 -7 34 0 60 C7 34 17 20 17 0 Z"/>
+          <path fill="#BE1E2D" opacity=".55" d="M-17 0 C-17 12 -10 20 -6 30 C-2 18 2 18 6 30 C10 20 17 12 17 0 Z"/>
+          <path fill="#FFE3C4" d="M-8 0 C-8 11 -3 19 0 33 C3 19 8 11 8 0 Z"/></g>
+          <circle class="smoke" cx="-24" cy="62" r="8"/><circle class="smoke" cx="22" cy="68" r="10"/></g>`).join(""));
+        if (!PG.reduced) {
+          behind.querySelectorAll(".flame-in").forEach((fl, i) => { fl.style.transformBox = "fill-box"; fl.style.transformOrigin = "50% 0";
+            anims.push(fl.animate([{ transform: "scale(1, .8)" }, { transform: "scale(.92, 1.15)" }, { transform: "scale(1.05, .9)" }, { transform: "scale(.95, 1.12)" }], { duration: 420, delay: i * 90, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })); });
+          behind.querySelectorAll(".smoke").forEach((c, i) => anims.push(c.animate([{ transform: "translateY(-10px) scale(.6)", opacity: 0 }, { opacity: .7, offset: .3 }, { transform: "translateY(16px) scale(1.2)", opacity: 0 }], { duration: 1600, delay: i * 350, iterations: Infinity })));
+          anims.push(alive.animate([{ transform: "translateX(-.7px)" }, { transform: "translateX(.7px)" }], { duration: 70, iterations: Infinity, direction: "alternate" }));
+        }
+      },
+      slither() {
+        // a wave runs through the body from tail to head; a forked tongue flicks at the front
+        byX.forEach((o, i) => move(o.p, [{ dy: -12, rot: -7 }, { dy: 12, rot: 7 }], o.c, { duration: 700, direction: "alternate", delay: -i * 160 }));
+        moveAll([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }], C, { duration: 2600, direction: "alternate" });
+        const head = byX[byX.length - 1], R = realBox(), tx = R.x1 - 2, ty = head.c.y;
+        add(`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><path class="tongue" id="tongue" d="M0 0 h18 l8 -6 M18 0 l8 6"/></g>`, front);
+        if (!PG.reduced) { const t = document.getElementById("tongue"); t.style.transformBox = "fill-box"; t.style.transformOrigin = "0 50%";
+          anims.push(t.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(0)", offset: .55 }, { transform: "scaleX(1)", offset: .65 }, { transform: "scaleX(1)", offset: .8 }, { transform: "scaleX(0)", offset: .9 }, { transform: "scaleX(0)" }], { duration: 1800, iterations: Infinity })); }
+      },
+      inch() {
+        // bunch up and stretch out, with a hump in the middle, like an inchworm
+        ps.forEach(o => { const rel = (o.c.x - C.x) / (W / 2 || 1); move(o.p, [{}, { dx: -(o.c.x - C.x) * .14, dy: -16 * Math.max(0, 1 - Math.abs(rel)) }], o.c, { duration: 900, direction: "alternate" }); });
+        moveAll([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }], C, { duration: 1800, direction: "alternate" });
+        const R = realBox(), gy = R.y1 + 4;
+        add(`<path class="soil" d="M${R.x0 - 50} ${gy} L${R.x1 + 50} ${gy}"/>` + Array.from({ length: 9 }, (_, i) => `<circle class="crumb" cx="${(R.x0 - 40 + i * (R.x1 - R.x0 + 80) / 8).toFixed(1)}" cy="${gy + 8 + (i % 3) * 4}" r="${1.5 + (i % 2)}"/>`).join(""), front);
+      },
+      bloom() {
+        // petals open out from the centre, on a stem with two leaves
+        const R = realBox(), sy = Math.min(497, R.y1 + 90), ly = (Math.max(R.y1, C.y) + sy) / 2;
+        // the stem starts behind the flower's centre, the leaves sit just below the flower
+        add(`<path class="stem" d="M${C.x} ${C.y} C${C.x - 8} ${ly} ${C.x + 8} ${ly} ${C.x} ${sy}"/>
+          <ellipse class="leaf" cx="${C.x - 20}" cy="${ly}" rx="22" ry="8" transform="rotate(-30 ${C.x - 20} ${ly})"/>
+          <ellipse class="leaf" cx="${C.x + 20}" cy="${ly + 12}" rx="22" ry="8" transform="rotate(30 ${C.x + 20} ${ly + 12})"/>`);
+        add(`<circle class="pollen" cx="${C.x}" cy="${C.y}" r="${Math.max(8, W * .05).toFixed(1)}"/>`, front);
+        ps.forEach((o, i) => {
+          const d = { x: (C.x - o.c.x) * .7, y: (C.y - o.c.y) * .7 };
+          move(o.p, [{ dx: d.x, dy: d.y, s: .4, offset: 0 }, { dx: d.x, dy: d.y, s: .4, offset: i * .05 }, { s: 1, offset: Math.min(.95, .45 + i * .05) }, { s: 1, offset: 1 }], o.c, { duration: 2200, iterations: 1, fill: "both", easing: "ease-out" });
+        });
+        timers.push(setTimeout(() => {
+          ps.forEach((o, i) => move(o.p, [{}, { dx: (o.c.x - C.x) * .05, dy: (o.c.y - C.y) * .05 }], o.c, { duration: 1800, direction: "alternate", delay: i * 120 }));
+          moveAll([{ transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }], { x: C.x, y: sy }, { duration: 2400, direction: "alternate" });
+        }, PG.reduced ? 0 : 2200));
+      },
+      sunrise() {
+        add(`<circle class="sun" id="sun" cx="${B.x1 - 10}" cy="${B.y0 + 30}" r="34"/>`);
+        if (!PG.reduced) anims.push(document.getElementById("sun").animate([{ transform: "translateY(80px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 2200, easing: "cubic-bezier(.22,.8,.24,1)", fill: "both" }));
+      },
+      home() {
+        // a little scene: sun in the corner, a passing cloud, grass under the house
+        const R = realBox(), gy = R.y1 + 2;
+        const tufts = Array.from({ length: 13 }, (_, i) => { const x = R.x0 - 40 + i * (R.x1 - R.x0 + 80) / 12, h = 8 + (i * 7 % 5) * 2; return `<path class="tuft" d="M${x - 5} ${gy} q3 ${-h * .6} 2 ${-h} M${x} ${gy} q1 ${-h * .8} 0 ${-h - 4} M${x + 5} ${gy} q-2 ${-h * .6} -1 ${-h}"/>`; }).join("");
+        add(`<g id="sunc"><circle class="sun" cx="462" cy="62" r="28"/>${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path class="ray" d="M${462 + 38 * Math.cos(a)} ${62 + 38 * Math.sin(a)} L${462 + 50 * Math.cos(a)} ${62 + 50 * Math.sin(a)}"/>`; }).join("")}</g>
+          <path class="cloud" id="cloud" d="M36 104 a20 20 0 0 1 22 -24 a26 26 0 0 1 48 -6 a18 18 0 0 1 26 18 a14 14 0 0 1 -2 28 h-84 a16 16 0 0 1 -10 -16 z"/>`);
+        add(`<path class="ground" d="M${R.x0 - 60} ${gy} L${R.x1 + 60} ${gy}"/><g id="grass">${tufts}</g>`, front);
+        if (!PG.reduced) {
+          anims.push(document.getElementById("cloud").animate([{ transform: "translateX(0)" }, { transform: "translateX(46px)" }], { duration: 9000, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }));
+          const sun = document.getElementById("sunc"); sun.style.transformBox = "fill-box"; sun.style.transformOrigin = "center";
+          anims.push(sun.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(45deg)" }], { duration: 6000, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }));
+          anims.push(document.getElementById("sunc").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: "backwards" }));
+          document.querySelectorAll("#grass .tuft").forEach((t, i) => { t.style.transformBox = "fill-box"; t.style.transformOrigin = "50% 100%"; anims.push(t.animate([{ transform: "skewX(-6deg)" }, { transform: "skewX(6deg)" }], { duration: 1800, delay: i * 120, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })); });
+        }
+      },
+      glow() {
+        add(`<circle class="glow" id="glow" cx="${C.x}" cy="${C.y}" r="${W * .75}"/>`);
+        if (!PG.reduced) anims.push(document.getElementById("glow").animate([{ opacity: 1 }, { opacity: .5 }], { duration: 1800, iterations: Infinity, direction: "alternate" }));
+      },
+      grow() {
+        [...byY].reverse().forEach((o, i) => move(o.p, [{ s: .2, offset: 0 }, { s: .2, offset: i * .08 }, { s: 1, offset: Math.min(1, i * .08 + .3) }, { s: 1, offset: 1 }], o.c, { duration: 2400, iterations: 1, fill: "both", easing: "ease-out" }));
+        timers.push(setTimeout(() => moveAll([{ transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }], { x: C.x, y: B.y1 }, { duration: 1800, direction: "alternate" }), 2400));
+        add(`<path class="cue" d="M${B.x0 - 30} ${B.y1 + 4} L${B.x1 + 30} ${B.y1 + 4}"/>`);
+      },
+      chat() {
+        ps.forEach((o, i) => move(o.p, [{ rot: 0 }, { rot: i % 2 ? 9 : -9 }, { rot: 0 }, { rot: 0 }], { x: o.c.x, y: o.c.y + 30 }, { duration: 1600, delay: i * 230 }));
+        add(`<path class="cue" d="M${B.x1 - 10} ${B.y0 - 6} h56 a10 10 0 0 1 10 10 v20 a10 10 0 0 1 -10 10 h-40 l-12 12 v-12 h-4 a10 10 0 0 1 -10 -10 v-20 a10 10 0 0 1 10 -10 z"/><circle class="cue-ink" cx="${B.x1 + 12}" cy="${B.y0 + 19}" r="3"/><circle class="cue-ink" cx="${B.x1 + 24}" cy="${B.y0 + 19}" r="3"/><circle class="cue-ink" cx="${B.x1 + 36}" cy="${B.y0 + 19}" r="3"/>`);
+      },
+      dance() {
+        ps.forEach((o, i) => move(o.p, [{ rot: i % 2 ? -10 : 10 }, { rot: i % 2 ? 10 : -10 }], o.c, { duration: 450, direction: "alternate", delay: i * 60 }));
+        moveAll([{ transform: "translateY(0)" }, { transform: "translateY(-10px)" }], C, { duration: 450, direction: "alternate" });
+        add(`<text class="cue-text" x="${B.x1 + 4}" y="${B.y0 + 10}">♪</text><text class="cue-text" x="${B.x0 - 24}" y="${B.y0 + 40}">♫</text>`);
+      },
+      drive() {
+        const low2 = ps.filter(o => o.c.y > C.y + 10);
+        (low2.length ? low2 : byY.slice(-2)).forEach(o => move(o.p, [{ rot: 0 }, { rot: 360 }], o.c, { duration: 900, easing: "linear" }));
+        moveAll([{ transform: "translateX(-10px)" }, { transform: "translateX(10px)" }], C, { duration: 2200, direction: "alternate" });
+        add(`<path class="cue" d="M${B.x0 - 60} ${C.y - 20} h36 M${B.x0 - 76} ${C.y + 2} h50 M${B.x0 - 56} ${C.y + 24} h30"/><path class="cue" d="M${B.x0 - 30} ${B.y1 + 6} L${B.x1 + 30} ${B.y1 + 6}"/>`);
+      },
+      sleep() {
+        ps.forEach(o => move(o.p, [{ s: 1 }, { s: 1.04 }], o.c, { duration: 2200, direction: "alternate" }));
+        add(`<text class="cue-text" id="z1" x="${B.x1 - 4}" y="${B.y0 + 6}">z</text><text class="cue-text" id="z2" x="${B.x1 + 14}" y="${B.y0 - 18}" style="font-size:28px">z</text><text class="cue-text" id="z3" x="${B.x1 + 36}" y="${B.y0 - 46}" style="font-size:36px">Z</text>`);
+        if (!PG.reduced) ["z1", "z2", "z3"].forEach((id, i) => anims.push(document.getElementById(id).animate([{ opacity: .2, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], { duration: 1400, delay: i * 300, iterations: Infinity, direction: "alternate" })));
+      },
+      rain() {
+        const drops = Array.from({ length: 9 }, (_, i) => `<path class="cue drop" d="M${B.x0 + 10 + i * (W - 20) / 8} ${B.y1 + 12 + (i % 3) * 10} l-4 14"/>`).join("");
+        add(drops, front);
+        if (!PG.reduced) front.querySelectorAll(".drop").forEach((d, i) => anims.push(d.animate([{ transform: "translateY(-6px)", opacity: 0 }, { opacity: 1, offset: .3 }, { transform: "translateY(28px)", opacity: 0 }], { duration: 900, delay: i * 110, iterations: Infinity })));
+        ps.forEach((o, i) => move(o.p, [{ dy: 0 }, { dy: 3 }], o.c, { duration: 700, direction: "alternate", delay: i * 90 }));
+      },
+      spin() {
+        ps.forEach((o, i) => move(o.p, [{ rot: 0 }, { rot: 360 }], o.c, { duration: 2400, iterations: 1, delay: i * 140, easing: "cubic-bezier(.22,.8,.24,1)", fill: "both" }));
+        timers.push(setTimeout(() => moveAll([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], C, { duration: 24000, easing: "linear" }), 3200));
+        add(Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4, r1 = W * .62, r2 = r1 + 16; return `<path class="cue" d="M${C.x + r1 * Math.cos(a)} ${C.y + r1 * Math.sin(a)} L${C.x + r2 * Math.cos(a)} ${C.y + r2 * Math.sin(a)}"/>`; }).join(""));
+      },
+      breathe() {
+        ps.forEach((o, i) => move(o.p, [{ s: 1 }, { s: 1.06 }], o.c, { duration: 1600, direction: "alternate", delay: i * 200 }));
+        const t = PG.el("text", { "class": "label-word", x: C.x, y: Math.min(470, B.y1 + 40), "text-anchor": "middle" }, front);
+        t.textContent = "“" + v + "”";
+      }
+    })[kind]();
+
+    const thing = /^(a|an|the|my|our|your|some)\b/i.test(v) || /s$/.test(low) && !/ss$/.test(low) ? v : (/^[aeiou]/i.test(v) ? "an " : "a ") + v;
+    cap.innerHTML = "";
+    const st = document.createElement("strong");
+    if (kind === "breathe") { st.textContent = "“" + v.charAt(0).toUpperCase() + v.slice(1) + ".” "; cap.append(st); }
+    else { st.textContent = "It’s " + thing.charAt(0).toLowerCase() + thing.slice(1) + ". "; cap.append(st); }
+    sub.hidden = false;
+    PG.announce(cap.textContent + " " + sub.textContent);
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); name(); });
+  // A ready-made example to share or test: …#try=bird (or boat, bridge, mountains, tent)
+  const tryId = (location.hash.match(/^#try=(\w+)/) || [])[1], ex = SHAPES.find(x => x.id === tryId && x.id !== "delta");
+  if (ex) {
+    const cells = L.parse(ex.rows);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    cells.forEach(c => c.forEach(v => { const q = L.toXY(v, UNIT); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
+    const f = L.fromXY(260 - O.x - (x0 + x1) / 2, 250 - O.y - (y0 + y1) / 2, UNIT);
+    tg.setSolution(L.solve(cells, 1)[0], L.nearestPoint(f[0], f[1]), "example");
+    flipBtn.hidden = false;
+    setTimeout(() => { input.value = GUESS_WORD[ex.id] || ex.id; name(); }, PG.reduced ? 0 : 700);
+  }
+  flipBtn.addEventListener("click", () => tg.flip(tg.active() || tg.byId.big));
+  resetBtn.addEventListener("click", () => { stop(); input.value = ""; tg.home(); flipBtn.hidden = true; });
+}
+</script>
+</body>
+</html>

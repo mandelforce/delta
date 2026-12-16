@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reflection · Δ playground idea 10</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  #svg { touch-action: none; cursor: grab; outline: none; }
+  #svg.is-dragging { cursor: grabbing; }
+  #svg:focus-visible .orig { stroke: var(--ink); stroke-width: 4; }
+  .cellbg { fill: var(--stone); }
+  .seam { fill: none; stroke: var(--paper); stroke-width: 2; }
+  .orig { fill: none; stroke: var(--red); stroke-width: 3; stroke-dasharray: 6 6; }
+</style>
+</head>
+<body data-idea="10-reflection">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 470" tabindex="0" role="application" aria-labelledby="t d">
+        <title id="t">Reflection</title>
+        <desc id="d">A delta filled with a mirrored pattern. Drag anywhere, or use the arrow keys, to move the red shard. Every reflection follows. R turns the shard.</desc>
+        <defs>
+          <clipPath id="fclip"><path id="fpath"/></clipPath>
+          <g id="motif">
+            <g clip-path="url(#fclip)">
+              <use href="#fpath" class="cellbg"/>
+              <path id="shardB" fill="#C9CBCD"/>
+              <path id="shardA" fill="#BE1E2D"/>
+              <path id="shardC" fill="#7A0E0E"/>
+            </g>
+          </g>
+        </defs>
+        <g id="cells"></g>
+        <g id="seams"></g>
+        <path class="orig" id="orig"/>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Move the red shard, anywhere in the Δ.</p>
+        <span class="pg-btns"><button class="pg-btn" type="button" id="turn">Turn <span aria-hidden="true">↻</span></button></span>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script>
+{
+  const L = Lattice, s = 112, O = { x: 36, y: 440 }, H = L.H;
+  const svg = document.getElementById("svg"), cap = document.getElementById("cap");
+  // fundamental triangle in its own coordinates: A=(0,0), B=(s,0), C=(s/2,-Hs)
+  document.getElementById("fpath").setAttribute("d", `M0 0 L${s} 0 L${s / 2} ${-H * s} Z`);
+  const colour = v => (((v[0] - v[1]) % 3) + 3) % 3;   // 3 colours: mirrors map colour to colour
+  const scr = v => { const q = L.toXY(v, s); return { x: O.x + q.x, y: O.y + q.y }; };
+  const F = [[s, s / 2], [0, -H * s]], det = F[0][0] * F[1][1] - F[0][1] * F[1][0];
+  const Finv = [[F[1][1] / det, -F[0][1] / det], [-F[1][0] / det, F[0][0] / det]];
+  const cells = [];
+  for (let b = 0; b <= 3; b++) for (let a = 0; a + b <= 3; a++) { cells.push(L.U(a, b)); if (a + b <= 2) cells.push(L.D(a, b)); }
+  const maps = cells.map(c => {
+    const byC = []; c.forEach(v => { byC[colour(v)] = scr(v); });
+    const P0 = byC[0], e1 = { x: byC[1].x - P0.x, y: byC[1].y - P0.y }, e2 = { x: byC[2].x - P0.x, y: byC[2].y - P0.y };
+    // M = [e1 e2] · F⁻¹
+    const m = { a: e1.x * Finv[0][0] + e2.x * Finv[1][0], b: e1.y * Finv[0][0] + e2.y * Finv[1][0],
+                c: e1.x * Finv[0][1] + e2.x * Finv[1][1], d: e1.y * Finv[0][1] + e2.y * Finv[1][1], e: P0.x, f: P0.y };
+    const u = PG.el("use", { href: "#motif", transform: `matrix(${[m.a, m.b, m.c, m.d, m.e, m.f].map(n => n.toFixed(4)).join(" ")})` }, document.getElementById("cells"));
+    PG.el("path", { "class": "seam", d: "M" + c.map(v => { const q = scr(v); return q.x.toFixed(1) + " " + q.y.toFixed(1); }).join(" L") + " Z" }, document.getElementById("seams"));
+    return { m, cell: c };
+  });
+  document.getElementById("orig").setAttribute("d", "M" + L.U(0, 0).map(v => { const q = scr(v); return q.x + " " + q.y; }).join(" L") + " Z");
+
+  // shards live in the fundamental triangle's coordinates
+  const st = { A: { x: 40, y: -22, r: 20, k: 0 }, B: { x: 78, y: -20, r: 34, k: 2 }, C: { x: 58, y: -64, r: 14, k: 1 } };
+  function tri(p) { const pts = [0, 1, 2].map(i => { const a = (p.k * 20 + i * 120 - 90) * Math.PI / 180; return (p.x + p.r * Math.cos(a)).toFixed(1) + " " + (p.y + p.r * Math.sin(a)).toFixed(1); }); return "M" + pts.join(" L") + " Z"; }
+  function render() { ["A", "B", "C"].forEach(k => document.getElementById("shard" + k).setAttribute("d", tri(st[k]))); }
+  function inside(p) { // keep the shard centre inside the fundamental triangle
+    const a = Finv[0][0] * p.x + Finv[0][1] * p.y, b = Finv[1][0] * p.x + Finv[1][1] * p.y;
+    const aa = Math.max(.05, Math.min(.9, a)), bb = Math.max(.05, Math.min(.9 - aa, b));
+    return { x: F[0][0] * aa + F[0][1] * bb, y: F[1][0] * aa + F[1][1] * bb };
+  }
+  function toLocal(q) { // screen point → the matching point in the fundamental triangle
+    let best = maps[0], bd = Infinity;
+    maps.forEach(mp => { const cs = mp.cell.map(scr), cx = (cs[0].x + cs[1].x + cs[2].x) / 3, cy = (cs[0].y + cs[1].y + cs[2].y) / 3, dd = (cx - q.x) ** 2 + (cy - q.y) ** 2; if (dd < bd) { bd = dd; best = mp; } });
+    const m = best.m, dt = m.a * m.d - m.b * m.c, x = q.x - m.e, y = q.y - m.f;
+    return { x: (m.d * x - m.c * y) / dt, y: (-m.b * x + m.a * y) / dt };
+  }
+  let dragging = false, moved = false;
+  function said() { if (!moved) { moved = true; cap.innerHTML = "<strong>One move, reflected sixteen times.</strong> Reflection turns an experience into a pattern."; } }
+  function moveTo(q) { const p = inside(toLocal(q)); st.A.x = p.x; st.A.y = p.y; render(); said(); }
+  svg.addEventListener("pointerdown", e => { if (e.button > 0) return; dragging = true; svg.setPointerCapture(e.pointerId); svg.classList.add("is-dragging"); moveTo(PG.svgPoint(svg, e)); });
+  svg.addEventListener("pointermove", e => { if (dragging) moveTo(PG.svgPoint(svg, e)); });
+  const end = () => { dragging = false; svg.classList.remove("is-dragging"); };
+  svg.addEventListener("pointerup", end); svg.addEventListener("pointercancel", end);
+  svg.addEventListener("keydown", e => {
+    const k = { ArrowLeft: [-4, 0], ArrowRight: [4, 0], ArrowUp: [0, -4], ArrowDown: [0, 4] }[e.key];
+    if (k) { e.preventDefault(); const p = inside({ x: st.A.x + k[0], y: st.A.y + k[1] }); st.A.x = p.x; st.A.y = p.y; render(); said(); }
+    else if (e.key === "r" || e.key === "R") { e.preventDefault(); turn(); }
+  });
+  function turn() { st.A.k++; st.B.k--; render(); }
+  document.getElementById("turn").addEventListener("click", turn);
+  render();
+}
+</script>
+</body>
+</html>

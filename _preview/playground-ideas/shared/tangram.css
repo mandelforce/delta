@@ -1,0 +1,19 @@
+/* Δ tangram pieces (mockups 01–03) */
+.tg-piece { cursor: grab; touch-action: none; outline: none; }
+.tg-ready .tg-piece { transition: transform .5s var(--ease); }
+.tg-piece.is-dragging { transition: none !important; cursor: grabbing; }
+.tg-piece path { stroke: var(--paper); stroke-width: 2.5; stroke-linejoin: round; transition: stroke .2s; }
+.tg-piece:hover path { stroke: rgba(23, 23, 23, .45); }
+.tg-piece:focus-visible path { stroke: var(--ink); stroke-width: 3.5; }
+.tg-ghost { fill: none; stroke: var(--ink); stroke-opacity: 0; stroke-width: 1.2; stroke-dasharray: 4 6; transition: stroke-opacity .4s; }
+.is-changed .tg-ghost { stroke-opacity: .3; }
+.tg-target { fill: var(--stone); stroke: var(--stone); stroke-width: 1.5; stroke-linejoin: round; transition: fill .4s, stroke .4s; }
+.tg-target-line { fill: none; stroke: var(--ink); stroke-opacity: .35; stroke-width: 1.2; stroke-dasharray: 4 5; }
+.is-solved .tg-target { fill: #F4D9D2; stroke: #F4D9D2; }
+.tg-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; width: 100%; }
+.tg-form label { font-weight: 700; color: var(--ink); font-size: .85rem; }
+.tg-form input {
+  flex: 1 1 9rem; min-width: 0; min-height: 36px; padding: .35rem .6rem; font: inherit; font-size: 16px;
+  border: 1px solid var(--line); border-bottom: 2px solid var(--ink); background: #fff; border-radius: 0;
+}
+@container (max-width: 760px) { .tg-form label { flex-basis: 100%; } }

@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ripple · Δ playground idea 6</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  .cell { cursor: pointer; outline: none; }
+  .cell path { stroke: var(--paper); stroke-width: 5; stroke-linejoin: round; transition: fill .35s var(--ease); }
+  .cell.on path { fill: var(--red); }
+  .cell.off path { fill: var(--prism); }
+  .cell .mark { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 5 5; opacity: 0; pointer-events: none; }
+  .cell.will .mark { opacity: .55; }
+  .cell.hint .mark { opacity: 1; stroke: var(--ink); stroke-dasharray: none; stroke-width: 4; }
+  .cell:focus-visible .mark { opacity: 1; stroke: var(--ink); stroke-dasharray: none; }
+  .solved .cell.on path:nth-child(1) { fill: var(--red); }
+  .solved .cell { cursor: default; }
+</style>
+</head>
+<body data-idea="06-ripple">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 470" role="grid" aria-labelledby="t d">
+        <title id="t">Ripple</title>
+        <desc id="d">A delta of sixteen tiles, red or grey. Flipping a tile also flips the tiles that touch it. Make the whole delta red.</desc>
+        <g id="grid"></g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Tap a tile. Watch what else changes.</p>
+        <span class="pg-btns">
+          <button class="pg-btn" type="button" id="hint">Hint</button>
+          <button class="pg-btn" type="button" id="again">New puzzle <span aria-hidden="true">↺</span></button>
+        </span>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script>
+{
+  const L = Lattice, S = 112, O = { x: 36, y: 440 };
+  const grid = document.getElementById("grid"), cap = document.getElementById("cap"), corner = document.getElementById("corner");
+  // the 16 cells of a Δ of side 4, in reading order (top row first)
+  const cells = [];
+  for (let b = 3; b >= 0; b--) {
+    const row = [];
+    for (let a = 0; a + b <= 3; a++) { row.push(L.U(a, b)); if (a + b <= 2) row.push(L.D(a, b)); }
+    row.forEach(c => cells.push({ v: c, row: 3 - b }));
+  }
+  cells.forEach(c => {
+    const pts = c.v.map(v => { const q = L.toXY(v, S); return { x: O.x + q.x, y: O.y + q.y }; });
+    c.cx = (pts[0].x + pts[1].x + pts[2].x) / 3; c.cy = (pts[0].y + pts[1].y + pts[2].y) / 3;
+    // shrink the outline a little for the dashed "will change" mark
+    const inner = pts.map(p => ({ x: c.cx + (p.x - c.cx) * .78, y: c.cy + (p.y - c.cy) * .78 }));
+    const d = pts => "M" + pts.map(p => p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" L") + " Z";
+    c.g = PG.el("g", { "class": "cell on", role: "gridcell", tabindex: "-1" }, grid);
+    PG.el("path", { d: d(pts) }, c.g);
+    PG.el("path", { "class": "mark", d: d(inner) }, c.g);
+    c.keys = c.v.map(v => v.join(","));
+  });
+  cells.sort((p, q) => p.row - q.row || p.cx - q.cx);
+  cells.forEach((c, i) => { c.i = i; c.g.dataset.i = i; });
+  // neighbours share an edge = share two corners
+  cells.forEach(c => { c.nb = cells.filter(o => o !== c && o.keys.filter(k => c.keys.includes(k)).length === 2).map(o => o.i); });
+
+  let on = [], todo = new Set(), moves = 0, done = false;
+  function label(c) { return "Row " + (c.row + 1) + ", tile " + (cells.filter(o => o.row === c.row).indexOf(c) + 1) + ", " + (on[c.i] ? "red" : "grey") + ". Flips " + c.nb.length + " neighbours."; }
+  function paint() {
+    cells.forEach(c => { c.g.classList.toggle("on", on[c.i]); c.g.classList.toggle("off", !on[c.i]); c.g.setAttribute("aria-label", label(c)); });
+    done = on.every(Boolean);
+    corner.classList.toggle("solved", done);
+  }
+  function flip(i, byUser) {
+    [i, ...cells[i].nb].forEach(j => { on[j] = !on[j]; });
+    if (byUser) { if (todo.has(i)) todo.delete(i); else todo.add(i); moves++; }
+    clearHint(); paint();
+    if (!byUser) return;
+    if (done) { cap.innerHTML = "<strong>All in balance.</strong> " + moves + " moves, and each one touched something else."; PG.announce(cap.textContent); }
+    else cap.textContent = moves === 1 ? "Three tiles changed, not one. Everything is connected." : "Moves: " + moves + ". " + on.filter(x => !x).length + " grey tiles left.";
+  }
+  function newPuzzle() {
+    on = cells.map(() => true); todo = new Set(); moves = 0;
+    // three random taps away from solved: the answer is exactly those taps
+    const pool = cells.map(c => c.i);
+    while (todo.size < 3) { const i = pool[Math.floor(Math.random() * pool.length)]; if (!todo.has(i)) { todo.add(i); [i, ...cells[i].nb].forEach(j => { on[j] = !on[j]; }); } }
+    if (on.every(Boolean)) return newPuzzle();
+    paint(); cap.textContent = "Tap a tile. Watch what else changes.";
+  }
+  function clearHint() { cells.forEach(c => c.g.classList.remove("hint")); }
+  function preview(i, show) { cells.forEach(c => c.g.classList.remove("will")); if (show && !done) [i, ...cells[i].nb].forEach(j => cells[j].g.classList.add("will")); }
+
+  grid.addEventListener("pointerover", e => { const g = e.target.closest(".cell"); if (g && e.pointerType === "mouse") preview(+g.dataset.i, true); });
+  grid.addEventListener("pointerleave", () => preview(0, false));
+  grid.addEventListener("pointerdown", e => { const g = e.target.closest(".cell"); if (g && e.pointerType !== "mouse") preview(+g.dataset.i, true); });
+  grid.addEventListener("click", e => {
+    const g = e.target.closest(".cell"); if (!g || done) return;
+    focusCell(+g.dataset.i, false);
+    flip(+g.dataset.i, true);
+    if (e.pointerType && e.pointerType !== "mouse") setTimeout(() => preview(0, false), 250);
+  });
+
+  // keyboard: one tab stop, arrows move around the Δ
+  let focusI = 0;
+  function focusCell(i, move = true) {
+    cells.forEach(c => c.g.setAttribute("tabindex", c.i === i ? "0" : "-1"));
+    focusI = i; if (move) cells[i].g.focus();
+  }
+  grid.addEventListener("keydown", e => {
+    const c = cells[focusI];
+    const near = row => cells.filter(o => o.row === row).sort((p, q) => Math.abs(p.cx - c.cx) - Math.abs(q.cx - c.cx))[0];
+    let t = null;
+    if (e.key === "ArrowLeft") t = cells[focusI - 1] && cells[focusI - 1].row === c.row ? focusI - 1 : null;
+    else if (e.key === "ArrowRight") t = cells[focusI + 1] && cells[focusI + 1].row === c.row ? focusI + 1 : null;
+    else if (e.key === "ArrowUp" && c.row > 0) t = near(c.row - 1).i;
+    else if (e.key === "ArrowDown" && c.row < 3) t = near(c.row + 1).i;
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (!done) flip(focusI, true); return; }
+    else return;
+    e.preventDefault();
+    if (t !== null) { focusCell(t); preview(t, true); }
+  });
+  grid.addEventListener("focusout", () => preview(0, false));
+
+  document.getElementById("hint").addEventListener("click", () => {
+    if (done) return;
+    clearHint();
+    const i = [...todo][0]; cells[i].g.classList.add("hint");
+    cap.textContent = "Try the outlined tile.";
+  });
+  document.getElementById("again").addEventListener("click", newPuzzle);
+  focusCell(0, false);
+  newPuzzle();
+}
+</script>
+</body>
+</html>

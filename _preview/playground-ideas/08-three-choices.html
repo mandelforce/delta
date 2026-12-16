@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Three choices · Δ playground idea 8</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  .edge { stroke: var(--ink); stroke-opacity: .12; stroke-width: 3; stroke-linecap: round; transition: stroke .3s, stroke-opacity .3s; }
+  .edge.on { stroke: var(--red); stroke-opacity: 1; stroke-width: 6; }
+  .node { fill: var(--paper); stroke: #c8c4be; stroke-width: 3; transition: fill .3s, stroke .3s; }
+  .node.on { fill: var(--red); stroke: var(--red); }
+  .node.here { fill: var(--paper); stroke: var(--red); stroke-width: 5; }
+  .node.end { fill: #ddd9d3; stroke: #ddd9d3; }
+  .node.end.on { fill: var(--red); stroke: var(--red); }
+  .finished .node.end:not(.on) { fill: var(--paper); stroke: #c8c4be; }
+  .tag { font: 700 15px var(--font-body); fill: var(--muted); }
+  @container (max-width: 760px) { .tag { font-size: 24px; } }
+  .story { margin-top: .5rem; min-height: 8.2rem; }
+  .story p { margin: 0 0 .6rem; font-size: 1.02rem; color: var(--ink); font-weight: 600; text-wrap: pretty; }
+  .story p strong { color: var(--red); }
+  .story .sub { font-size: .88rem; color: var(--muted); font-weight: 500; }
+  .story .pg-btn { min-height: 44px; padding-inline: 1.1rem; font-size: .9rem; }
+  .story .pg-btn:first-child { border-color: var(--ink); }
+  @container (max-width: 760px) { .story { min-height: 9.5rem; } .story p { font-size: .95rem; } }
+</style>
+</head>
+<body data-idea="08-three-choices">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 400" aria-hidden="true">
+        <g id="edges"></g><g id="nodes"></g>
+        <text class="tag" x="260" y="30" text-anchor="middle" id="tag">1 story, 8 endings</text>
+      </svg>
+      <div class="story" aria-live="polite">
+        <p id="line"></p>
+        <div class="pg-btns" id="choices"></div>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script>
+{
+  // Placeholder story: three choices, eight endings.
+  const STORY = {
+    "":   { q: "You step into a new world. What do you do first?", c: ["Explore", "Watch"] },
+    "0":  { q: "You find a door with no handle.", c: ["Push it", "Knock"] },
+    "1":  { q: "Someone across the square is watching you, too.", c: ["Wave", "Wait"] },
+    "00": { q: "It swings open onto a storm.", c: ["Step in", "Close it"] },
+    "01": { q: "A voice behind the door asks: “Who are you?”", c: ["Tell the truth", "Ask back"] },
+    "10": { q: "They wave back and walk over.", c: ["Ask for help", "Offer help"] },
+    "11": { q: "Night falls. The stranger lights a fire.", c: ["Join them", "Stay away"] },
+    "000": ["Bold.", "You get soaked, and learn how storms move."],
+    "001": ["Careful.", "You stay dry, and wonder for days what was out there."],
+    "010": ["Open.", "The door opens. Honesty, it seems, was the key."],
+    "011": ["Curious.", "The voice laughs. You talk until morning."],
+    "100": ["Trusting.", "Together you find the way in half the time."],
+    "101": ["Kind.", "They needed help more than you did."],
+    "110": ["Warm.", "You share stories until the fire burns low."],
+    "111": ["Observant.", "From the dark you notice what they can’t."]
+  };
+  const edgesG = document.getElementById("edges"), nodesG = document.getElementById("nodes");
+  const line = document.getElementById("line"), choices = document.getElementById("choices"), corner = document.getElementById("corner");
+  const pos = {}, nodes = {}, edges = {};
+  // a Δ of dots: 1, 2, 4, 8
+  for (let i = 0; i < 8; i++) { const id = i.toString(2).padStart(3, "0"); pos[id] = { x: 50 + i * 60, y: 360 }; }
+  ["00", "01", "10", "11", "0", "1", ""].forEach(id => {
+    const a = pos[id + "0"], b = pos[id + "1"];
+    pos[id] = { x: (a.x + b.x) / 2, y: a.y - 100 };
+  });
+  Object.keys(pos).forEach(id => { if (id) edges[id] = PG.el("line", { "class": "edge", x1: pos[id.slice(0, -1)].x, y1: pos[id.slice(0, -1)].y, x2: pos[id].x, y2: pos[id].y }, edgesG); });
+  Object.keys(pos).forEach(id => { nodes[id] = PG.el("circle", { "class": "node" + (id.length === 3 ? " end" : ""), cx: pos[id].x, cy: pos[id].y, r: id.length === 3 ? 11 : 14 }, nodesG); });
+
+  let path = "";
+  function show() {
+    Object.keys(nodes).forEach(id => {
+      const on = path.startsWith(id);
+      nodes[id].classList.toggle("on", on && id !== path);
+      nodes[id].classList.toggle("here", id === path && id.length < 3);
+      if (id.length === 3) nodes[id].classList.toggle("on", id === path);
+      if (edges[id]) edges[id].classList.toggle("on", on);
+    });
+    corner.classList.toggle("finished", path.length === 3);
+    line.textContent = ""; choices.innerHTML = "";
+    if (path.length < 3) {
+      line.textContent = STORY[path].q;
+      STORY[path].c.forEach((label, i) => {
+        const b = document.createElement("button");
+        b.className = "pg-btn"; b.type = "button"; b.textContent = label;
+        b.addEventListener("click", () => { path += i; show(); choices.querySelector("button")?.focus(); });
+        choices.append(b);
+      });
+    } else {
+      const [trait, text] = STORY[path];
+      const st = document.createElement("strong"); st.textContent = trait + " ";
+      line.append(st, text);
+      const sub = document.createElement("p"); sub.className = "sub";
+      sub.textContent = "Your path is one of eight. Each choice said something about you.";
+      const again = document.createElement("button"); again.className = "pg-btn"; again.type = "button";
+      again.innerHTML = 'Try another path <span aria-hidden="true">↺</span>';
+      again.addEventListener("click", () => { path = ""; show(); choices.querySelector("button")?.focus(); });
+      choices.append(again);
+      line.after(sub);
+    }
+    document.querySelectorAll(".story .sub").forEach((s, i, all) => { if (path.length < 3 || i < all.length - 1) s.remove(); });
+  }
+  show();
+}
+</script>
+</body>
+</html>
