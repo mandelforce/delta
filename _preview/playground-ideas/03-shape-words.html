@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shape words · Δ playground idea 3</title>
+<link rel="stylesheet" href="shared/frame.css">
+<link rel="stylesheet" href="shared/tangram.css">
+<style>
+  .pg-bar { flex-direction: column; align-items: stretch; min-height: 5.5rem; }
+  .chips { margin: 0; }
+  .tg-ready .tg-piece { transition: transform .8s var(--ease); }
+  .pg-cap { min-height: 1.5em; }
+</style>
+</head>
+<body data-idea="03-shape-words">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 470" role="group" aria-labelledby="t d">
+        <title id="t">Shape words</title>
+        <desc id="d">A delta made of seven pieces. Choose a word below and the pieces rebuild themselves into it.</desc>
+        <path class="tg-ghost" id="ghost"/>
+        <g id="layer"></g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Same seven pieces. What should they become?</p>
+        <div class="chips" id="chips" role="group" aria-label="Shapes"></div>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script src="shared/shapes.js"></script>
+<script src="shared/tangram.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), corner = document.getElementById("corner"), cap = document.getElementById("cap");
+  const S = 60, O = { x: 140, y: 340 }, CENTER = { x: 260, y: 236 };
+  let cur = "delta", userMoved = false;
+
+  const tg = Tangram.create({
+    svg, layer: document.getElementById("layer"), unit: S, origin: O,
+    bounds: { x0: 24, x1: 496, y0: 24, y1: 450 },
+    onChange(api, why) {
+      corner.classList.toggle("is-changed", api.offHome());
+      if (why === "move" || why === "turn" || why === "flip") {
+        if (!userMoved) {
+          userMoved = true;
+          press("free");
+          const s = SHAPES.find(x => x.id === cur);
+          cap.textContent = cur === "free" ? "All yours. Drag, tap to turn." : "Your version of " + s.label + ". Keep going, or pick another word.";
+        }
+      }
+    }
+  });
+  document.getElementById("ghost").setAttribute("d", tg.outlinePath(Lattice.PIECES.flatMap(p => p.cells)));
+
+  function offsetFor(cells) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    cells.forEach(c => c.forEach(v => { const q = Lattice.toXY(v, S); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
+    const f = Lattice.fromXY(CENTER.x - O.x - (x0 + x1) / 2, CENTER.y - O.y - (y0 + y1) / 2, S);
+    return Lattice.nearestPoint(f[0], f[1]);
+  }
+  SHAPES.forEach(s => { s.cells = Lattice.parse(s.rows); s.off = offsetFor(s.cells); s.sol = Lattice.solve(s.cells, 1)[0]; });
+
+  const chips = document.getElementById("chips");
+  chips.innerHTML = SHAPES.map(s => `<button class="chip" type="button" data-id="${s.id}" aria-pressed="${s.id === "delta"}">${s.word}</button>`).join("") +
+    `<button class="chip" type="button" data-id="free" aria-pressed="false">Your turn</button>`;
+  function press(id) { chips.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id)); }
+  chips.addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    const id = b.dataset.id;
+    userMoved = false;
+    if (id === "free") {
+      cur = "free"; press("free");
+      cap.textContent = "All yours. Drag a piece, tap it to turn.";
+      tg.byId.big.g.focus({ preventScroll: true });
+      return;
+    }
+    cur = id; press(id);
+    const s = SHAPES.find(x => x.id === id);
+    if (id === "delta") tg.home(); else tg.setSolution(s.sol, s.off, "set");
+    const [head, ...rest] = s.caption.split(". ");
+    cap.textContent = "";
+    const st = document.createElement("strong"); st.textContent = head + ". ";
+    cap.append(st, rest.join(". "));
+  });
+}
+</script>
+</body>
+</html>

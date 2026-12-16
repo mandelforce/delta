@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From → To · Δ playground idea 12</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  .piece { stroke: var(--paper); stroke-width: 2.5; stroke-linejoin: round; }
+  .word { font: 800 30px var(--font-display); font-stretch: 80%; }
+  .word.from { fill: #8a857f; }
+  .word.to { fill: var(--red); }
+  .small { font: 700 15px var(--font-body); fill: var(--muted); letter-spacing: .04em; }
+  .outline { fill: none; stroke: var(--ink); stroke-opacity: .25; stroke-dasharray: 4 6; stroke-width: 1.5; }
+  .slider { width: 100%; margin: .2rem 0 0; accent-color: var(--red); height: 44px; cursor: ew-resize; }
+  .slider:focus-visible { outline-offset: 0; }
+  @container (max-width: 760px) { .word { font-size: 40px; } .small { font-size: 22px; } }
+</style>
+</head>
+<body data-idea="12-from-to">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 430" aria-hidden="true">
+        <text class="small" x="20" y="34">FROM</text>
+        <text class="word from" id="wf" x="20" y="70"></text>
+        <text class="small" x="500" y="34" text-anchor="end">TO</text>
+        <text class="word to" id="wt" x="500" y="70" text-anchor="end"></text>
+        <path class="outline" id="outline"/>
+        <g id="pieces"></g>
+      </svg>
+      <label class="visually-hidden" for="slider" id="sl">From telling to experiencing</label>
+      <input class="slider" id="slider" type="range" min="0" max="100" value="0" step="1">
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Drag from left to right.</p>
+        <span class="pg-btns"><button class="pg-btn" type="button" id="next" hidden>Another pair <span aria-hidden="true">→</span></button></span>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script>
+{
+  const L = Lattice, U = 60, O = { x: 250, y: 400 };
+  const PAIRS = [["telling", "experiencing"], ["content", "meaning"], ["one view", "many views"], ["rules", "play"], ["knowing", "changing"]];
+  const COLORS = { big: "#BE1E2D", trapA: "#9E1015", rhoA: "#C9CBCD", trapB: "#7A0E0E", rhoB: "#DCDDDE", smA: "#DA6D40", smB: "#EE9A8B" };
+  // scattered "from" layout: position (svg units) and angle for each piece
+  const FROM = { big: [70, 190, 40], trapA: [150, 300, -25], rhoA: [60, 330, 70], trapB: [190, 160, 15], rhoB: [130, 390, -60], smA: [220, 250, 100], smB: [40, 250, -20] };
+  const slider = document.getElementById("slider"), cap = document.getElementById("cap"), nextBtn = document.getElementById("next");
+  let pair = 0, arrived = false;
+
+  function outline(cells) {
+    const cnt = {}, edges = [];
+    cells.forEach(c => { for (let i = 0; i < 3; i++) { const a = c[i], b = c[(i + 1) % 3], k1 = a + ">" + b, k2 = b + ">" + a; if (cnt[k2]) cnt[k2]--; else { cnt[k1] = (cnt[k1] || 0) + 1; edges.push([a, b, k1]); } } });
+    const open = edges.filter(e => cnt[e[2]] > 0), next = {};
+    open.forEach(e => { next[e[0].join(",")] = e; });
+    const loop = [open[0][0]]; let cur = open[0];
+    for (let n = 1; n < open.length; n++) { cur = next[cur[1].join(",")]; loop.push(cur[0]); }
+    return loop;
+  }
+  const mix = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return "rgb(" + A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",") + ")"; };
+  const pieces = L.PIECES.map(p => {
+    const c = L.centroid(p.cells), cq = L.toXY(c, U);
+    const pts = outline(p.cells).map(v => { const q = L.toXY(v, U); return (q.x - cq.x).toFixed(1) + " " + (q.y - cq.y).toFixed(1); });
+    const el = PG.el("path", { "class": "piece", d: "M" + pts.join(" L") + " Z" }, document.getElementById("pieces"));
+    return { id: p.id, el, to: { x: O.x + cq.x, y: O.y + cq.y } };
+  });
+  document.getElementById("outline").setAttribute("d", "M" + outline(L.PIECES.flatMap(p => p.cells)).map(v => { const q = L.toXY(v, U); return (O.x + q.x) + " " + (O.y + q.y); }).join(" L") + " Z");
+
+  function render() {
+    const t = slider.value / 100, e = t * t * (3 - 2 * t);
+    pieces.forEach(p => {
+      const f = FROM[p.id], x = f[0] + (p.to.x - f[0]) * e, y = f[1] + (p.to.y - f[1]) * e, a = f[2] * (1 - e);
+      p.el.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})`);
+      p.el.setAttribute("fill", mix("#C4C1BC", COLORS[p.id], Math.max(0, (t - .35) / .65)));
+    });
+    document.getElementById("wf").style.opacity = (1 - t * .6).toFixed(2);
+    document.getElementById("wt").style.opacity = (.25 + t * .75).toFixed(2);
+    if (t >= 1 && !arrived) {
+      arrived = true;
+      cap.innerHTML = "<strong>Δ: the difference.</strong> That change is what we design.";
+      nextBtn.hidden = false;
+    } else if (t < 1 && arrived) { arrived = false; cap.textContent = "Drag from left to right."; }
+  }
+  function setPair(i) {
+    pair = i % PAIRS.length;
+    document.getElementById("wf").textContent = PAIRS[pair][0];
+    document.getElementById("wt").textContent = PAIRS[pair][1];
+    document.getElementById("sl").textContent = "From " + PAIRS[pair][0] + " to " + PAIRS[pair][1];
+    slider.setAttribute("aria-valuetext", "");
+  }
+  slider.addEventListener("input", () => { slider.setAttribute("aria-valuetext", slider.value < 100 ? slider.value + "% of the way" : "Arrived: " + PAIRS[pair][1]); render(); });
+  nextBtn.addEventListener("click", () => {
+    setPair(pair + 1); nextBtn.hidden = true; arrived = false;
+    const from = +slider.value;
+    PG.tween(600, e => { slider.value = from * (1 - e); render(); }, () => { cap.textContent = "Drag from left to right."; slider.focus(); });
+  });
+  setPair(0); render();
+}
+</script>
+</body>
+</html>

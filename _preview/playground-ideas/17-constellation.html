@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Constellation · Δ playground idea 17</title>
+<link rel="stylesheet" href="shared/frame.css">
+<link rel="stylesheet" href="shared/tangram.css">
+<style>
+  .pg-bar { flex-direction: column; align-items: stretch; min-height: 5.5rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: space-between; }
+  .star { cursor: pointer; outline: none; }
+  .star .hit { fill: transparent; }
+  .star .dot { fill: var(--ink); transition: fill .2s; }
+  .star .ring { fill: none; stroke: var(--red); stroke-width: 2.5; opacity: 0; transition: opacity .2s; }
+  .star:hover .dot { fill: var(--red); }
+  .star.sel .dot { fill: var(--red); }
+  .star.sel .ring, .star:focus-visible .ring { opacity: 1; }
+  .edge { stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+  .face { opacity: .92; }
+  .face-anim { animation: fade .5s var(--ease); }
+  @keyframes fade { from { opacity: 0; } }
+  .name { font: 800 38px var(--font-display); font-stretch: 78%; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 6; }
+</style>
+</head>
+<body data-idea="17-constellation">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 450" role="group" aria-labelledby="t d">
+        <title id="t">Constellation</title>
+        <desc id="d">Fourteen scattered points, like stars. Select two points to connect them. Three lines that close make a red triangle.</desc>
+        <g id="faces"></g><g id="edges"></g><g id="stars"></g><g id="label"></g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Tap a star, then another, to connect them.</p>
+        <form class="tg-form" id="form" hidden>
+          <label for="name">What is it?</label>
+          <input id="name" maxlength="30" autocomplete="off" placeholder="the Kite, the Little Teacher…">
+          <button class="pg-btn" type="submit">Name it</button>
+        </form>
+        <div class="row"><span></span><span class="pg-btns"><button class="pg-btn" type="button" id="clear" hidden>Clear sky <span aria-hidden="true">↺</span></button></span></div>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script>
+{
+  const P = [[70,110],[165,62],[250,138],[345,58],[452,104],[112,232],[214,246],[306,204],[424,226],[58,368],[176,354],[282,326],[392,378],[474,318]];
+  const COLORS = ["#BE1E2D", "#9E1015", "#7A0E0E", "#DA6D40", "#C9CBCD", "#EE9A8B"];
+  const cap = document.getElementById("cap"), form = document.getElementById("form"), input = document.getElementById("name"), clearBtn = document.getElementById("clear");
+  const edgesG = document.getElementById("edges"), facesG = document.getElementById("faces"), labelG = document.getElementById("label");
+  const edges = new Map(), faces = new Map();
+  let sel = null, named = false;
+  const stars = P.map((p, i) => {
+    const g = PG.el("g", { "class": "star", tabindex: "0", role: "button", "aria-label": "Star " + (i + 1), transform: `translate(${p[0]} ${p[1]})` }, document.getElementById("stars"));
+    PG.el("circle", { "class": "hit", r: 26 }, g); PG.el("circle", { "class": "ring", r: 13 }, g); PG.el("circle", { "class": "dot", r: 5.5 + (i * 7 % 4) }, g);
+    g.addEventListener("click", () => pick(i));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(i); } });
+    return g;
+  });
+  const key = (a, b) => a < b ? a + "-" + b : b + "-" + a;
+  function pick(i) {
+    if (sel === null) { sel = i; stars[i].classList.add("sel"); cap.textContent = "Now another star."; return; }
+    stars[sel].classList.remove("sel");
+    if (sel === i) { sel = null; cap.textContent = "Tap a star, then another, to connect them."; return; }
+    const k = key(sel, i);
+    if (edges.has(k)) { edges.get(k).remove(); edges.delete(k); }
+    else edges.set(k, PG.el("line", { "class": "edge", x1: P[sel][0], y1: P[sel][1], x2: P[i][0], y2: P[i][1] }, edgesG));
+    sel = null; update();
+  }
+  function update() {
+    // every three stars that are all connected make a filled triangle
+    const has = (a, b) => edges.has(key(a, b)), seen = new Set();
+    for (const k of edges.keys()) {
+      const [a, b] = k.split("-").map(Number);
+      P.forEach((_, c) => { if (c !== a && c !== b && has(a, c) && has(b, c)) seen.add([a, b, c].sort((x, y) => x - y).join(",")); });
+    }
+    for (const [f, el] of faces) if (!seen.has(f)) { el.remove(); faces.delete(f); }
+    let n = faces.size;
+    seen.forEach(f => {
+      if (faces.has(f)) return;
+      const ids = f.split(",").map(Number);
+      faces.set(f, PG.el("path", { "class": "face" + (PG.reduced ? "" : " face-anim"), fill: COLORS[n++ % COLORS.length], d: "M" + ids.map(j => P[j].join(" ")).join(" L") + " Z" }, facesG));
+    });
+    clearBtn.hidden = edges.size === 0;
+    if (named) return;
+    if (faces.size === 0) cap.textContent = edges.size ? edges.size + (edges.size === 1 ? " line. " : " lines. ") + "Close three lines into a triangle." : "Tap a star, then another, to connect them.";
+    else if (faces.size < 2) cap.textContent = "A triangle. Keep going.";
+    else { cap.textContent = "It’s starting to look like something."; form.hidden = false; }
+  }
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    let v = input.value.trim().replace(/\s+/g, " ").replace(/[.!?]+$/, "");
+    if (!v) return input.focus();
+    named = true; labelG.innerHTML = "";
+    const ids = [...faces.keys()].flatMap(f => f.split(",").map(Number));
+    const cx = ids.reduce((a, j) => a + P[j][0], 0) / ids.length, cy = Math.max(...ids.map(j => P[j][1]));
+    const t = PG.el("text", { "class": "name", x: Math.max(110, Math.min(410, cx)), y: Math.min(444, cy + 62), "text-anchor": "middle" }, labelG);
+    const title = /^the\b/i.test(v) ? v.replace(/^the/i, "The") : "The " + v.charAt(0).toUpperCase() + v.slice(1);
+    t.textContent = title;
+    cap.innerHTML = "";
+    const st = document.createElement("strong"); st.textContent = title + ". ";
+    cap.append(st, "People have always made meaning by connecting dots. You just did it too.");
+    form.hidden = true; PG.announce(cap.textContent);
+  });
+  clearBtn.addEventListener("click", () => {
+    edges.forEach(el => el.remove()); edges.clear(); faces.forEach(el => el.remove()); faces.clear();
+    labelG.innerHTML = ""; named = false; form.hidden = true; input.value = ""; if (sel !== null) stars[sel].classList.remove("sel"); sel = null; update();
+  });
+}
+</script>
+</body>
+</html>

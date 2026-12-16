@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tipping point · Δ playground idea 7</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  .ground { stroke: var(--ink); stroke-opacity: .16; }
+  .zone { fill: none; stroke: var(--ink); stroke-opacity: .28; stroke-width: 1.5; stroke-dasharray: 3 6; transition: stroke-opacity .3s; }
+  .zone-label { font: 700 13px var(--font-body); fill: var(--muted); letter-spacing: .06em; transition: opacity .3s; }
+  .pulling .zone { stroke-opacity: .55; }
+  .over .zone { stroke: var(--red); stroke-opacity: .9; }
+  .old { fill: var(--ink); fill-opacity: .05; stroke: var(--ink); stroke-opacity: .45; stroke-width: 1.5; stroke-dasharray: 5 6; }
+  .handle { cursor: grab; touch-action: none; outline: none; }
+  .handle .hit { fill: transparent; }
+  .handle .dot { fill: var(--ink); stroke: var(--paper); stroke-width: 3; transition: fill .2s; }
+  .handle .ring { fill: none; stroke: var(--red); stroke-width: 2.5; opacity: 0; }
+  .handle:hover .dot, .pulling .handle .dot { fill: var(--red); }
+  .handle:focus-visible .ring { opacity: 1; }
+  .pulling .handle { cursor: grabbing; }
+  .dlabel { font: 800 34px var(--font-display); fill: var(--ink); opacity: 0; transition: opacity .5s; }
+  .changed .dlabel { opacity: .55; }
+</style>
+</head>
+<body data-idea="07-tipping-point">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 500" role="group" aria-labelledby="t d">
+        <title id="t">Tipping point</title>
+        <desc id="d">A red delta with a handle on top and a dashed circle around it, labelled comfort zone. Small pulls spring back. Pull past the circle and let go to change the shape for good.</desc>
+        <defs>
+          <linearGradient id="red" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#A3100F"/><stop offset="1" stop-color="#BE1E2D"/></linearGradient>
+        </defs>
+        <line class="ground" x1="0" y1="440.5" x2="520" y2="440.5"/>
+        <path class="old" id="old" hidden/>
+        <path id="tri" fill="url(#red)"/>
+        <path id="facet" fill="#7A0E0E" opacity=".35"/>
+        <circle class="zone" id="zone" r="110"/>
+        <text class="zone-label" id="zl" text-anchor="middle">COMFORT ZONE</text>
+        <text class="dlabel" id="dl" text-anchor="middle">Δ</text>
+        <g class="handle" id="handle" tabindex="0" role="button" aria-label="Top of the delta. Arrow keys pull it, Enter lets go.">
+          <circle class="hit" r="30"/><circle class="ring" r="18"/><circle class="dot" r="11"/>
+        </g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Pull the top. How far will you go?</p>
+        <span class="pg-btns"><button class="pg-btn" type="button" id="reset" hidden>Start over <span aria-hidden="true">↺</span></button></span>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), corner = document.getElementById("corner"), cap = document.getElementById("cap");
+  const tri = document.getElementById("tri"), facet = document.getElementById("facet"), zone = document.getElementById("zone");
+  const zl = document.getElementById("zl"), old = document.getElementById("old"), handle = document.getElementById("handle");
+  const dl = document.getElementById("dl"), resetBtn = document.getElementById("reset");
+  const BL = { x: 120, y: 440 }, BR = { x: 400, y: 440 }, R = 110, START = { x: 260, y: 150 };
+  let rest = { ...START }, p = { ...START }, raf = null, tips = 0;
+
+  const path = (a) => `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${BR.x} ${BR.y} L${BL.x} ${BL.y} Z`;
+  function render() {
+    tri.setAttribute("d", path(p));
+    // a darker facet on the left half, like the letters in the logo
+    const m = { x: (BL.x + BR.x) / 2 - 10, y: BL.y };
+    facet.setAttribute("d", `M${p.x.toFixed(1)} ${p.y.toFixed(1)} L${m.x} ${m.y} L${BL.x} ${BL.y} Z`);
+    handle.setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})`);
+    zone.setAttribute("cx", rest.x); zone.setAttribute("cy", rest.y);
+    zl.setAttribute("x", rest.x); zl.setAttribute("y", rest.y - R - 10);
+    const d = Math.hypot(p.x - rest.x, p.y - rest.y) / R;
+    corner.classList.toggle("over", d >= 1);
+    return d;
+  }
+  function clamp(q) { return { x: Math.max(30, Math.min(490, q.x)), y: Math.max(28, Math.min(BL.y - 50, q.y)) }; }
+  function talk(d) {
+    cap.textContent = d < .45 ? "Comfortable." : d < 1 ? "Uncomfortable…" : "Let go.";
+  }
+  function release() {
+    corner.classList.remove("pulling");
+    const d = Math.hypot(p.x - rest.x, p.y - rest.y) / R;
+    if (d >= 1) {
+      // tipped: the shape stays changed and the old one remains as an outline
+      old.setAttribute("d", path(rest)); old.removeAttribute("hidden");
+      const c = { x: (rest.x + p.x) / 2, y: (rest.y + p.y) / 2 + 12 };
+      dl.setAttribute("x", c.x.toFixed(1)); dl.setAttribute("y", c.y.toFixed(1));
+      rest = { ...p }; tips++;
+      corner.classList.add("changed");
+      cap.innerHTML = "<strong>Changed.</strong> A new shape, and you can still see the old one. That difference is the Δ.";
+      resetBtn.hidden = false; render();
+      PG.announce(cap.textContent);
+    } else if (d > .04) {
+      springBack();
+      cap.textContent = "It snapped back. Small nudges rarely change anything.";
+    }
+  }
+  function springBack() {
+    cancelAnimationFrame(raf);
+    if (PG.reduced) { p = { ...rest }; render(); return; }
+    let v = { x: 0, y: 0 };
+    (function step() {
+      v.x = v.x * .8 + (rest.x - p.x) * .14; v.y = v.y * .8 + (rest.y - p.y) * .14;
+      p.x += v.x; p.y += v.y; render();
+      if (Math.hypot(v.x, v.y) > .05 || Math.hypot(p.x - rest.x, p.y - rest.y) > .3) raf = requestAnimationFrame(step);
+      else { p = { ...rest }; render(); }
+    })();
+  }
+
+  let drag = null;
+  handle.addEventListener("pointerdown", e => {
+    e.preventDefault(); cancelAnimationFrame(raf);
+    const q = PG.svgPoint(svg, e);
+    drag = { id: e.pointerId, dx: p.x - q.x, dy: p.y - q.y };
+    handle.setPointerCapture(e.pointerId); corner.classList.add("pulling"); handle.focus({ preventScroll: true });
+  });
+  handle.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const q = PG.svgPoint(svg, e);
+    p = clamp({ x: q.x + drag.dx, y: q.y + drag.dy }); talk(render());
+  });
+  const end = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; release(); };
+  handle.addEventListener("pointerup", end); handle.addEventListener("pointercancel", end);
+  handle.addEventListener("keydown", e => {
+    const k = { ArrowLeft: [-14, 0], ArrowRight: [14, 0], ArrowUp: [0, -14], ArrowDown: [0, 14] }[e.key];
+    if (k) { e.preventDefault(); cancelAnimationFrame(raf); corner.classList.add("pulling"); p = clamp({ x: p.x + k[0], y: p.y + k[1] }); talk(render()); }
+    else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); release(); }
+  });
+  handle.addEventListener("blur", () => { if (corner.classList.contains("pulling") && !drag) release(); });
+  resetBtn.addEventListener("click", () => {
+    rest = { ...START }; p = { ...START }; old.setAttribute("hidden", ""); tips = 0;
+    corner.classList.remove("changed"); resetBtn.hidden = true; render();
+    cap.textContent = "Pull the top. How far will you go?";
+  });
+  render();
+}
+</script>
+</body>
+</html>

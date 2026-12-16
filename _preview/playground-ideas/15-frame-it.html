@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frame it · Δ playground idea 15</title>
+<link rel="stylesheet" href="shared/frame.css">
+<link rel="stylesheet" href="shared/tangram.css">
+<style>
+  .pg-bar { flex-direction: column; align-items: stretch; min-height: 3rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: space-between; }
+  .frame-outer { fill: none; stroke: var(--ink); stroke-width: 12; }
+  .frame-mat { fill: #fff; }
+  .framed .tg-ghost { stroke-opacity: 0; }
+  .label {
+    background: #fff; border: 1px solid var(--line); padding: .8rem 1rem; margin-top: .4rem;
+    font-size: .86rem; line-height: 1.45; color: #2b2926; max-width: 30rem;
+    box-shadow: 0 10px 30px -22px rgba(0,0,0,.5);
+  }
+  .label input {
+    display: block; width: 100%; font: 800 1.2rem var(--font-display); font-stretch: 80%;
+    border: 0; border-bottom: 1px dashed var(--line); padding: 0 0 .1rem; background: transparent; color: var(--ink); border-radius: 0;
+  }
+  .label input:focus { outline: none; border-bottom-color: var(--red); }
+  .label .meta { margin: .2rem 0 .5rem; color: var(--muted); font-size: .8rem; }
+  .label .note { margin: 0; font-style: italic; }
+  .after { margin: .6rem 0 0; font-weight: 700; color: var(--ink); }
+  .after strong { color: var(--red); }
+</style>
+</head>
+<body data-idea="15-frame-it">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 480" role="group" aria-labelledby="t d">
+        <title id="t">Frame it</title>
+        <desc id="d">A delta made of seven pieces. Arrange them any way you like, then frame your arrangement as an artwork.</desc>
+        <g id="frame" hidden><rect class="frame-mat" id="mat"/><rect class="frame-outer" id="outer"/></g>
+        <path class="tg-ghost" id="ghost"/>
+        <g id="layer"></g>
+      </svg>
+      <div class="pg-bar">
+        <div class="row">
+          <p class="pg-cap" id="cap" aria-live="polite">Arrange the pieces any way you like.</p>
+          <span class="pg-btns">
+            <button class="pg-btn" type="button" id="frameBtn" hidden>Frame it</button>
+            <button class="pg-btn" type="button" id="reset" hidden>Back to Δ <span aria-hidden="true">↺</span></button>
+          </span>
+        </div>
+        <div class="label" id="label" hidden>
+          <label class="visually-hidden" for="title">Title of your artwork</label>
+          <input id="title" maxlength="40" autocomplete="off">
+          <p class="meta" id="meta"></p>
+          <p class="note" id="note"></p>
+        </div>
+        <p class="after" id="after" hidden><strong>Framed, it starts to mean something.</strong> You made that happen.</p>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script src="shared/tangram.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), corner = document.getElementById("corner"), cap = document.getElementById("cap");
+  const frameBtn = document.getElementById("frameBtn"), resetBtn = document.getElementById("reset");
+  const frame = document.getElementById("frame"), label = document.getElementById("label"), after = document.getElementById("after");
+  const NAMES = { big: "large red triangle", trapA: "deep red trapezoid", rhoA: "grey diamond", trapB: "dark red trapezoid", rhoB: "pale grey diamond", smA: "small orange triangle", smB: "small pink triangle" };
+  const U = 66;
+  let framed = false;
+
+  const tg = Tangram.create({
+    svg, layer: document.getElementById("layer"), unit: U, origin: { x: 128, y: 360 },
+    bounds: { x0: 40, x1: 480, y0: 40, y1: 440 },
+    onChange(api, why) {
+      const off = api.offHome();
+      corner.classList.toggle("is-changed", off);
+      resetBtn.hidden = !off; frameBtn.hidden = !off || framed;
+      if (framed && why !== "home") unframe();
+      if (why === "home") { unframe(); cap.textContent = "Arrange the pieces any way you like."; }
+      else if (off && !framed) cap.textContent = "Happy with it? Frame it.";
+    }
+  });
+  document.getElementById("ghost").setAttribute("d", tg.outlinePath(Lattice.PIECES.flatMap(p => p.cells)));
+
+  function toSvg(r) { const m = svg.getScreenCTM().inverse(), q = svg.createSVGPoint(); q.x = r.left + r.width / 2; q.y = r.top + r.height / 2; const a = q.matrixTransform(m); return a; }
+  function measure() {
+    const ps = tg.pieces.map(p => { const r = p.g.getBoundingClientRect(), c = toSvg(r); return { id: p.def.id, x: c.x, y: c.y, w: p.def.cells.length, turned: (((p.st.j % 6) + 6) % 6) !== 0 || p.st.F < 0, r }; });
+    const tot = ps.reduce((a, p) => a + p.w, 0);
+    const cx = ps.reduce((a, p) => a + p.x * p.w, 0) / tot, cy = ps.reduce((a, p) => a + p.y * p.w, 0) / tot;
+    const spread = ps.reduce((a, p) => a + Math.hypot(p.x - cx, p.y - cy), 0) / ps.length / U;
+    let loner = null, ld = 0;
+    ps.forEach(p => { const nn = Math.min(...ps.filter(q => q !== p).map(q => Math.hypot(p.x - q.x, p.y - q.y))); if (nn > ld) { ld = nn; loner = p; } });
+    const ranks = [...ps].sort((a, b) => a.y - b.y), bigRank = ranks.findIndex(p => p.id === "big");
+    const lean = ps.reduce((a, p) => a + (p.x - 260) * p.w, 0) / tot / U;
+    const turned = ps.filter(p => p.turned).length;
+    // frame box
+    const m = svg.getScreenCTM().inverse(), pt = (x, y) => { const q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); };
+    const lr = document.getElementById("layer").getBoundingClientRect(), a = pt(lr.left, lr.top), b = pt(lr.right, lr.bottom);
+    return { spread, loner, ld: ld / U, bigRank, lean, turned, box: { x0: a.x, y0: a.y, x1: b.x, y1: b.y } };
+  }
+  function note(M) {
+    const s = [];
+    s.push(M.spread < 1.1 ? "Seven triangles hold close together, like a conversation nobody wants to leave." :
+           M.spread < 1.8 ? "The pieces keep a polite distance from one another." : "Seven triangles, each on its own journey.");
+    if (M.ld > 1.7 && M.loner) s.push("The " + NAMES[M.loner.id] + " keeps to itself, " + (M.loner.x < 260 ? "out on the left." : "out on the right."));
+    if (!(M.ld > 1.7 && M.loner && M.loner.id === "big")) s.push(M.bigRank === 0 ? "The large red triangle rises above the rest." : M.bigRank === 6 ? "The large red triangle carries everything above it." : "The large red triangle sits in the middle of things, neither leading nor following.");
+    s.push(Math.abs(M.lean) > .45 ? "The whole work leans " + (M.lean < 0 ? "left" : "right") + ", as if listening for something." : "It is carefully balanced, but not quite at rest.");
+    if (M.turned >= 4) s.push("Most pieces have been turned: a restless hand.");
+    else if (M.turned === 0) s.push("Nothing has been turned. The artist trusted the original angles.");
+    return s.join(" ");
+  }
+  function doFrame() {
+    const M = measure(), pad = 26, B = M.box;
+    const x = Math.max(8, B.x0 - pad), y = Math.max(8, B.y0 - pad), w = Math.min(512, B.x1 + pad) - x, h = Math.min(472, B.y1 + pad) - y;
+    ["mat", "outer"].forEach(id => { const r = document.getElementById(id); r.setAttribute("x", x); r.setAttribute("y", y); r.setAttribute("width", w); r.setAttribute("height", h); });
+    frame.removeAttribute("hidden");
+    const n = 2 + Math.floor(Math.random() * 97);
+    document.getElementById("title").value = "Untitled No. " + n;
+    document.getElementById("meta").textContent = "Visitor, " + new Date().getFullYear() + ". Seven triangles on screen.";
+    document.getElementById("note").textContent = note(M);
+    label.hidden = false; after.hidden = false; frameBtn.hidden = true; framed = true;
+    corner.classList.add("framed");
+    cap.textContent = "Click the title to give it your own.";
+    PG.announce("Framed. " + document.getElementById("note").textContent + " Framed, it starts to mean something. You made that happen.");
+  }
+  function unframe() {
+    framed = false; frame.setAttribute("hidden", ""); label.hidden = true; after.hidden = true; corner.classList.remove("framed");
+  }
+  frameBtn.addEventListener("click", doFrame);
+  resetBtn.addEventListener("click", () => tg.home());
+}
+</script>
+</body>
+</html>

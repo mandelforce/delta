@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play inside learning · Δ playground idea 9</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  .play { cursor: grab; touch-action: none; outline: none; }
+  .play.is-dragging { cursor: grabbing; }
+  .play path { stroke: var(--paper); stroke-width: 3; stroke-linejoin: round; }
+  .play:focus-visible path { stroke: var(--ink); stroke-width: 4; }
+  .lbl { font: 800 26px var(--font-display); font-stretch: 80%; pointer-events: none; }
+  .lbl-play { fill: #fff; }
+  .lbl-learn { fill: #5f5d5a; }
+  .overlap { fill: #DA6D40; opacity: .9; pointer-events: none; }
+  .grow { cursor: nwse-resize; touch-action: none; outline: none; }
+  .grow .hit { fill: transparent; }
+  .grow .dot { fill: var(--ink); stroke: var(--paper); stroke-width: 3; }
+  .grow:hover .dot, .grow:focus-visible .dot { fill: var(--red); }
+  .grow:focus-visible .ring { opacity: 1; }
+  .grow .ring { fill: none; stroke: var(--red); stroke-width: 2.5; opacity: 0; }
+  .ghost { fill: none; stroke: var(--ink); stroke-opacity: .3; stroke-dasharray: 4 6; stroke-width: 1.5; }
+</style>
+</head>
+<body data-idea="09-play-inside-learning">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 480" role="group" aria-labelledby="t d">
+        <title id="t">Play inside learning</title>
+        <desc id="d">A small red triangle labelled Play and a large grey triangle labelled Learning. Move Play inside Learning.</desc>
+        <defs>
+          <linearGradient id="gg" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9EAEB"/><stop offset="1" stop-color="#C9CBCD"/></linearGradient>
+          <linearGradient id="rr" x1="0" y1="0" x2=".35" y2="1"><stop offset="0" stop-color="#A3100F"/><stop offset="1" stop-color="#BE1E2D"/></linearGradient>
+        </defs>
+        <path id="learn" fill="url(#gg)"/>
+        <text class="lbl lbl-learn" id="ll" text-anchor="middle">Learning</text>
+        <g class="play" id="play" tabindex="0" role="button" aria-label="Play. Arrow keys move it, plus and minus change its size.">
+          <path id="playPath" fill="url(#rr)"/>
+          <text class="lbl lbl-play" id="pl" text-anchor="middle">Play</text>
+        </g>
+        <path class="overlap" id="ov"/>
+        <g class="grow" id="grow" tabindex="0" role="button" aria-label="Size of Play. Arrow keys or plus and minus make it bigger or smaller." hidden>
+          <circle class="hit" r="26"/><circle class="ring" r="16"/><circle class="dot" r="9"/>
+        </g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Where does play belong? Drag it.</p>
+        <span class="pg-btns"><button class="pg-btn" type="button" id="reset" hidden>Start over <span aria-hidden="true">↺</span></button></span>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), cap = document.getElementById("cap"), corner = document.getElementById("corner");
+  const play = document.getElementById("play"), grow = document.getElementById("grow"), resetBtn = document.getElementById("reset");
+  const LEARN = [{ x: 290, y: 46 }, { x: 510, y: 450 }, { x: 70, y: 450 }];
+  const H = Math.sqrt(3) / 2, START = { x: 92, y: 150, s: 120 };
+  let P = { ...START }, inside = false, maxed = false;
+
+  const d = pts => "M" + pts.map(p => p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" L") + " Z";
+  const tri = q => { const h = q.s * H; return [{ x: q.x, y: q.y - 2 * h / 3 }, { x: q.x + q.s / 2, y: q.y + h / 3 }, { x: q.x - q.s / 2, y: q.y + h / 3 }]; };
+  const area = pts => Math.abs(pts.reduce((a, p, i) => { const q = pts[(i + 1) % pts.length]; return a + p.x * q.y - q.x * p.y; }, 0)) / 2;
+  function clip(subject, clipper) { // Sutherland–Hodgman, both clockwise on screen
+    let out = subject;
+    for (let i = 0; i < clipper.length && out.length; i++) {
+      const A = clipper[i], B = clipper[(i + 1) % clipper.length], inp = out; out = [];
+      const side = p => (B.x - A.x) * (p.y - A.y) - (B.y - A.y) * (p.x - A.x);
+      for (let j = 0; j < inp.length; j++) {
+        const P1 = inp[j], P2 = inp[(j + 1) % inp.length], s1 = side(P1), s2 = side(P2);
+        if (s1 >= 0) out.push(P1);
+        if ((s1 >= 0) !== (s2 >= 0)) { const t = s1 / (s1 - s2); out.push({ x: P1.x + (P2.x - P1.x) * t, y: P1.y + (P2.y - P1.y) * t }); }
+      }
+    }
+    return out;
+  }
+  document.getElementById("learn").setAttribute("d", d(LEARN));
+  const ll = document.getElementById("ll"); ll.setAttribute("x", 290); ll.setAttribute("y", 425);
+
+  function frac() { const t = tri(P), c = clip(t, LEARN); return c.length > 2 ? area(c) / area(t) : 0; }
+  function render() {
+    const t = tri(P);
+    document.getElementById("playPath").setAttribute("d", d(t));
+    const pl = document.getElementById("pl"); pl.setAttribute("x", P.x); pl.setAttribute("y", P.y + 14);
+    pl.style.fontSize = Math.max(20, Math.min(40, P.s / 5)) + "px";
+    const f = frac();
+    const c = clip(t, LEARN);
+    document.getElementById("ov").setAttribute("d", f > 0 && f < .999 && c.length > 2 ? d(c) : "");
+    grow.setAttribute("transform", `translate(${t[1].x.toFixed(1)} ${t[1].y.toFixed(1)})`);
+    return f;
+  }
+  function talk(f) {
+    const was = inside;
+    inside = f > .999;
+    if (inside) grow.removeAttribute("hidden"); else grow.setAttribute("hidden", "");
+    resetBtn.hidden = P.x === START.x && P.y === START.y && P.s === START.s;
+    if (inside) {
+      const share = area(tri(P)) / area(LEARN);
+      if (share > .3) cap.innerHTML = "<strong>More playful learning.</strong> That’s what we design for.";
+      else cap.innerHTML = "<strong>Playing is always learning.</strong> But learning is not always playing." + (was ? "" : "");
+      if (!was) PG.announce(cap.textContent + " Use the handle to make play bigger.");
+    } else cap.textContent = f > 0 ? "Overlapping. Keep going." : "Where does play belong? Drag it.";
+  }
+  function fitInside() { // after a near miss, nudge Play fully inside Learning
+    const c = { x: (LEARN[0].x + LEARN[1].x + LEARN[2].x) / 3, y: (LEARN[0].y + LEARN[1].y + LEARN[2].y) / 3 + 40 };
+    for (let k = 0; k < 60 && frac() < .999; k++) { P.x += (c.x - P.x) * .08; P.y += (c.y - P.y) * .08; }
+  }
+  function clampScale() { // Play stays inside while growing
+    for (let k = 0; k < 80 && frac() < .999 && P.s > 60; k++) P.s -= 3;
+  }
+
+  function dragger(el, onMove, onEnd) {
+    let drag = null;
+    el.addEventListener("pointerdown", e => { e.preventDefault(); const q = PG.svgPoint(svg, e); drag = { id: e.pointerId, q, P0: { ...P } }; el.setPointerCapture(e.pointerId); el.classList.add("is-dragging"); el.focus({ preventScroll: true }); });
+    el.addEventListener("pointermove", e => { if (!drag || e.pointerId !== drag.id) return; const q = PG.svgPoint(svg, e); onMove(drag, q); });
+    const end = e => { if (!drag || e.pointerId !== drag.id) return; drag = null; el.classList.remove("is-dragging"); onEnd(); };
+    el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  }
+  dragger(play, (dr, q) => {
+    P.x = Math.max(20, Math.min(500, dr.P0.x + q.x - dr.q.x)); P.y = Math.max(40, Math.min(450, dr.P0.y + q.y - dr.q.y));
+    talk(render());
+  }, () => { if (frac() > .85) fitInside(); talk(render()); });
+  dragger(grow, (dr, q) => {
+    const d0 = Math.hypot(dr.q.x - dr.P0.x, dr.q.y - dr.P0.y), d1 = Math.hypot(q.x - dr.P0.x, q.y - dr.P0.y);
+    P.s = Math.max(60, Math.min(400, dr.P0.s * d1 / d0)); clampScale(); talk(render());
+  }, () => talk(render()));
+
+  play.addEventListener("keydown", e => {
+    const k = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[e.key];
+    if (k) { e.preventDefault(); P.x += k[0]; P.y += k[1]; talk(render()); }
+    else if (e.key === "+" || e.key === "=" || e.key === "-") { e.preventDefault(); resize(e.key === "-" ? -12 : 12); }
+  });
+  grow.addEventListener("keydown", e => {
+    if (["ArrowRight", "ArrowDown", "+", "="].includes(e.key)) { e.preventDefault(); resize(12); }
+    else if (["ArrowLeft", "ArrowUp", "-"].includes(e.key)) { e.preventDefault(); resize(-12); }
+  });
+  function resize(ds) { P.s = Math.max(60, Math.min(400, P.s + ds)); if (inside) clampScale(); talk(render()); }
+  resetBtn.addEventListener("click", () => { P = { ...START }; talk(render()); });
+  talk(render());
+}
+</script>
+</body>
+</html>

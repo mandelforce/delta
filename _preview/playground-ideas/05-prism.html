@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prism of perspectives · Δ playground idea 5</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  .track { stroke: var(--ink); stroke-opacity: .18; stroke-width: 2; stroke-dasharray: 3 6; }
+  .src { cursor: ns-resize; touch-action: none; outline: none; }
+  .src .hit { fill: transparent; }
+  .src .lamp { fill: var(--ink); transition: fill .2s; }
+  .src .ring { fill: none; stroke: var(--red); stroke-width: 2.5; opacity: 0; }
+  .src:hover .lamp, .src.is-dragging .lamp { fill: var(--red); }
+  .src:focus-visible .ring { opacity: 1; }
+  .beam-o { stroke: #D6D6D4; stroke-width: 14; stroke-linecap: round; }
+  .beam-i { stroke: #fff; stroke-width: 7; stroke-linecap: round; }
+  .ray { stroke-width: 5; stroke-linecap: round; opacity: .9; }
+  .who { font: 600 19px var(--font-body); fill: #8a857f; transition: fill .25s; }
+  .who.lit { fill: var(--ink); font-weight: 800; }
+  .dot { fill: #cfcbc5; transition: fill .25s; }
+  .dot.lit { fill: var(--red); }
+  @container (max-width: 760px) { .who { font-size: 24px; } }
+</style>
+</head>
+<body data-idea="05-prism">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 540" role="group" aria-labelledby="t d">
+        <title id="t">Prism of perspectives</title>
+        <desc id="d">A beam of light enters the grey prism from the logo and splits into three coloured rays. Each ray lands on a different person.</desc>
+        <defs>
+          <linearGradient id="gl" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#E3E4E5"/></linearGradient>
+          <linearGradient id="gd" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="#BCBEC0"/><stop offset="1" stop-color="#E6E7E8"/></linearGradient>
+        </defs>
+        <line class="track" x1="44" y1="120" x2="44" y2="470"/>
+        <g id="rays"></g>
+        <line class="beam-o" id="bo"/><line class="beam-i" id="bi"/>
+        <path fill="url(#gd)" d="M175 96 L232 452 L118 452 Z"/>
+        <path fill="url(#gl)" d="M175 96 L184 452 L118 452 Z"/>
+        <g id="people"></g>
+        <g class="src" id="src" tabindex="0" role="slider" aria-label="Light source height" aria-valuemin="0" aria-valuemax="100">
+          <circle class="hit" r="30"/><circle class="ring" r="17"/>
+          <path class="lamp" d="M-11 -12 L13 0 L-11 12 Z"/>
+        </g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite"></p>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), src = document.getElementById("src"), cap = document.getElementById("cap");
+  const raysG = document.getElementById("rays"), peopleG = document.getElementById("people");
+  const IN = { x: 158, y: 300 }, OUT = { x: 205, y: 300 }, R = 190;
+  const WHO = ["a child", "a player", "a teacher", "a learner", "a designer", "a researcher", "a sceptic", "a visitor"];
+  const STEP = 19, A0 = -((WHO.length - 1) / 2) * STEP; // label angles, degrees
+  const COL = ["#9E1015", "#BE1E2D", "#DA6D40"];
+  const Y0 = 130, Y1 = 460;
+  let y = 300, beta = 0, settled = null;
+
+  const people = WHO.map((w, i) => {
+    const a = (A0 + i * STEP) * Math.PI / 180, x = OUT.x + R * Math.cos(a), yy = OUT.y + R * Math.sin(a);
+    const dot = PG.el("circle", { "class": "dot", cx: x.toFixed(1), cy: yy.toFixed(1), r: 6 }, peopleG);
+    const t = PG.el("text", { "class": "who", x: (x + 14).toFixed(1), y: (yy + 6).toFixed(1) }, peopleG);
+    t.textContent = w;
+    return { w, dot, t, ang: A0 + i * STEP };
+  });
+  const rays = COL.map(c => PG.el("line", { "class": "ray", stroke: c }, raysG));
+
+  function render(snap) {
+    // incoming angle → outgoing fan (a made-up but consistent "refraction")
+    const inAng = Math.atan2(IN.y - y, IN.x - 44) * 180 / Math.PI;
+    let b = -inAng * 0.85;
+    if (snap) b = Math.round((b - A0) / STEP) * STEP + A0;
+    b = Math.max(A0 + STEP, Math.min(-A0 - STEP, b));
+    beta = b;
+    src.setAttribute("transform", `translate(44 ${y.toFixed(1)})`);
+    ["bo", "bi"].forEach(id => { const l = document.getElementById(id); l.setAttribute("x1", 44); l.setAttribute("y1", y); l.setAttribute("x2", IN.x); l.setAttribute("y2", IN.y); });
+    const lit = new Set();
+    rays.forEach((r, i) => {
+      const a = (b + (i - 1) * STEP) * Math.PI / 180;
+      r.setAttribute("x1", OUT.x); r.setAttribute("y1", OUT.y);
+      r.setAttribute("x2", (OUT.x + (R - 12) * Math.cos(a)).toFixed(1)); r.setAttribute("y2", (OUT.y + (R - 12) * Math.sin(a)).toFixed(1));
+      let best = 0; people.forEach((p, j) => { if (Math.abs(p.ang - (b + (i - 1) * STEP)) < Math.abs(people[best].ang - (b + (i - 1) * STEP))) best = j; });
+      lit.add(best);
+    });
+    people.forEach((p, j) => { p.t.classList.toggle("lit", lit.has(j)); p.dot.classList.toggle("lit", lit.has(j)); });
+    const names = [...lit].sort((m, n) => m - n).map(j => WHO[j]);
+    const key = names.join("|");
+    src.setAttribute("aria-valuenow", Math.round((y - Y0) / (Y1 - Y0) * 100));
+    src.setAttribute("aria-valuetext", "Rays land on " + names.join(", "));
+    if (key !== settled) {
+      settled = key;
+      cap.innerHTML = "";
+      const st = document.createElement("strong");
+      st.textContent = names[0] + ", " + names[1] + " and " + names[2];
+      cap.append("One idea, seen by ", st, ". Move the light.");
+    }
+  }
+
+  let drag = null;
+  src.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    drag = { id: e.pointerId, dy: y - PG.svgPoint(svg, e).y };
+    src.setPointerCapture(e.pointerId); src.classList.add("is-dragging"); src.focus({ preventScroll: true });
+  });
+  src.addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    y = Math.max(Y0, Math.min(Y1, PG.svgPoint(svg, e).y + drag.dy)); render(false);
+  });
+  function end(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    drag = null; src.classList.remove("is-dragging");
+    render(true);
+  }
+  src.addEventListener("pointerup", end); src.addEventListener("pointercancel", end);
+  src.addEventListener("keydown", e => {
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+    e.preventDefault();
+    // move the light so the fan shifts by exactly one person
+    const up = e.key === "ArrowUp", target = beta + (up ? -STEP : STEP);
+    for (let k = 0; k < 400; k++) { y += up ? -1 : 1; y = Math.max(Y0, Math.min(Y1, y)); render(true); if (Math.abs(beta - target) < .5 || y === Y0 || y === Y1) break; }
+  });
+  render(true);
+}
+</script>
+</body>
+</html>

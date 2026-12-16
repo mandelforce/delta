@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Δ playground ideas</title>
+<meta name="claude:search" content="A gallery of seventeen interactive mockups for the corner graphic in the hero of a consultancy website, built from red and grey triangles. Visitors build tangram shapes, shift points of view, solve a systems puzzle or name what they made. Includes notes on meaning, mobile, reduced motion, effort and risks, a critical reflection and top recommendations.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  body { background: var(--paper); }
+  .band { padding-block: clamp(28px, 5vw, 64px); padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
+  .inner { max-width: 1240px; margin: 0 auto; }
+  .intro { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+  .intro img { width: 100%; height: auto; display: block; border: 1px solid var(--line); background: var(--paper); }
+  h1 { font-family: var(--font-display); font-stretch: 78%; font-weight: 800; font-size: clamp(2.4rem, 1.4rem + 3.4vw, 4.2rem); line-height: .98; margin: 0 0 1rem; text-wrap: balance; }
+  h1 .accent, h2 .accent { color: var(--red); }
+  h2 { font-family: var(--font-display); font-stretch: 80%; font-weight: 800; font-size: clamp(1.8rem, 1.2rem + 1.8vw, 2.7rem); line-height: 1.02; margin: 0 0 .8rem; }
+  h3 { margin: 0; font-size: 1.05rem; }
+  .lead { font-size: clamp(1.05rem, 1rem + .35vw, 1.2rem); color: var(--muted); max-width: 60ch; margin: 0 0 1rem; }
+  p { max-width: 68ch; }
+  .how { font-size: .95rem; color: var(--muted); }
+  .top3 { background: var(--ink); color: var(--paper); }
+  .top3 h2 { color: #fff; }
+  .top3 .lead { color: #cfcac3; }
+  .picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2.5vw, 2rem); margin-top: 1.5rem; counter-reset: pick; }
+  .pick { display: flex; flex-direction: column; gap: .6rem; text-decoration: none; color: inherit; }
+  .pick img { width: 100%; aspect-ratio: 520 / 560; object-fit: cover; object-position: top; background: var(--paper); display: block; }
+  .pick .num { font: 800 3rem/1 var(--font-display); font-stretch: 78%; color: var(--red-on-dark, #E5404D); }
+  .pick h3 { font-size: 1.25rem; color: #fff; }
+  .pick p { margin: 0; color: #d9d4cd; font-size: .95rem; }
+  .pick:hover h3 { text-decoration: underline; }
+  .reflect { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 3rem; }
+  .reflect p { margin: 0 0 1rem; }
+  .verdicts { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .35rem; }
+  .verdicts li { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .75rem; font-size: .93rem; padding: .45rem 0; border-bottom: 1px solid var(--line); }
+  .verdicts b { font-weight: 800; }
+  .bar { height: 8px; background: var(--stone); margin-top: .35rem; }
+  .bar i { display: block; height: 100%; background: var(--red); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: clamp(1rem, 2vw, 1.5rem); margin-top: 1.25rem; }
+  .card { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); text-decoration: none; color: inherit; transition: border-color .2s, transform .3s var(--ease); }
+  .card:hover { border-color: var(--ink); transform: translateY(-3px); }
+  .card img { width: 100%; aspect-ratio: 520 / 470; object-fit: cover; object-position: top; background: var(--paper); display: block; border-bottom: 1px solid var(--line); }
+  .card .body { padding: .9rem 1rem 1.1rem; display: flex; flex-direction: column; gap: .4rem; }
+  .card .n { font: 800 .8rem var(--font-body); color: var(--red); }
+  .card p { margin: 0; font-size: .92rem; color: var(--muted); }
+  .tags { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .2rem; }
+  .tag { font-size: .72rem; font-weight: 800; padding: .15rem .45rem; border: 1px solid var(--line); }
+  .tag.sketch { border-style: dashed; }
+  .round2 { background: #fff; border-block: 1px solid var(--line); }
+  .round2 .card { background: var(--paper); }
+  .scroll { overflow-x: auto; margin-top: 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; min-width: 640px; }
+  th, td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: .78rem; text-transform: none; color: var(--muted); }
+  td a { font-weight: 800; }
+  footer { font-size: .85rem; color: var(--muted); }
+  @media (max-width: 860px) {
+    .intro, .reflect { grid-template-columns: 1fr; }
+    .picks { grid-template-columns: 1fr; }
+    .pick { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: .3rem 1rem; align-items: start; }
+    .pick img { grid-row: span 3; }
+    .verdicts li { grid-template-columns: 1fr; gap: .1rem; }
+  }
+</style>
+</head>
+<body>
+<header class="band" style="padding-block: clamp(24px, 4vw, 56px);">
+  <div class="inner intro">
+    <div>
+      <h1>Seventeen ways to make the Δ corner <span class="accent">mean something.</span></h1>
+      <p class="lead">Today the hero’s playground lets visitors drag five points, with no goal and no link to what DELTA does. Here are twelve ideas, then five more built on the one that works best: the moment visitors realise <em>they</em> made the meaning.</p>
+      <p class="how">Every mockup works with mouse, touch and keyboard, and sits next to the real headline so you can judge how much attention it takes. At the top of each page you can switch to “Phone width” and “Reduced motion”, and use ← → to move between ideas.</p>
+    </div>
+    <a href="14-it-comes-alive.html" aria-label="Open the recommended idea: It comes alive"><img src="thumbs/14.jpg" alt="The recommended idea: seven red and grey triangles pulled apart from a delta" width="520" height="600"></a>
+  </div>
+</header>
+
+<section class="band top3" aria-labelledby="top3">
+  <div class="inner">
+    <h2 id="top3">My top 3</h2>
+    <p class="lead">Chosen for one thing above all: after a few seconds the visitor should feel “I made that mean something”, without the corner competing with the headline.</p>
+    <div class="picks">
+      <a class="pick" href="14-it-comes-alive.html">
+        <img src="thumbs/14.jpg" alt="" loading="lazy">
+        <span class="num">1</span>
+        <h3>It comes alive (with Make &amp; name)</h3>
+        <p>Your seed idea taken to its crucial moment: pull the Δ apart, say what it is, and it starts to fly, sail or beat. The shape doesn’t have to look like a bird. Saying so makes it one. That is the clearest “you created meaning” of all. Effort M, and the engine already exists.</p>
+      </a>
+      <a class="pick" href="13-what-do-you-see.html">
+        <img src="thumbs/13.jpg" alt="" loading="lazy">
+        <span class="num">2</span>
+        <h3>What do you see?</h3>
+        <p>The calmest one: two taps, nothing to build. You call the V a bird and it becomes one; turned over, the same pieces become a mountain. Meaning-making plus a perspective shift. A great first state for #1, too. Effort S.</p>
+      </a>
+      <a class="pick" href="04-find-the-angle.html">
+        <img src="thumbs/04.jpg" alt="" loading="lazy">
+        <span class="num">3</span>
+        <h3>Find the angle</h3>
+        <p>One sideways drag, and scattered shards snap into the Δ from one point of view only. It is about <em>finding</em> meaning rather than making it, but it is the most beautiful “aha” here, and pure perspective-taking. Effort M.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="reflect">
+  <div class="inner">
+    <h2 id="reflect">A critical look at round one</h2>
+    <div class="reflect">
+      <div>
+        <p>Most first-round ideas <strong>show</strong> meaning instead of letting visitors <strong>make</strong> it. In Fill the shape and Shape words, DELTA decides that a bird means “the bigger picture”, so the visitor only reproduces our meaning. The prism, Ripple, Reflection, In tune and From → To illustrate a theme well, but the visitor stays an audience.</p>
+        <p>Two ideas come close. <strong>Make &amp; name</strong> lets you author something and name it, but the payoff is only a caption. <strong>Three choices</strong> reflects you back to yourself (“Curious.”), but it takes a lot of reading beside the headline.</p>
+        <p>The ingredient that makes the difference is <strong>authorship plus recognition</strong>: you make or read something ambiguous, and the page takes your reading seriously. It visibly responds, it frames it, it names it. Round two (ideas 13–17) does exactly that, in five ways.</p>
+      </div>
+      <div>
+        <p><strong>How strongly each idea lets visitors feel they made the meaning</strong> (my judgement, not measured):</p>
+        <ul class="verdicts" id="verdicts"></ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band round2" aria-labelledby="r2">
+  <div class="inner">
+    <h2 id="r2">Round two: <span class="accent">you made meaning</span></h2>
+    <p class="lead">Five versions of the approach that works best. All of them are full mockups.</p>
+    <div class="grid" id="grid2"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="r1">
+  <div class="inner">
+    <h2 id="r1">Round one: twelve ideas</h2>
+    <p class="lead">1–3 are variations of your tangram idea. 1–9 are full mockups; 10–12 are simpler sketches, marked with a dashed tag.</p>
+    <div class="grid" id="grid1"></div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="cmp" style="background:#fff;border-top:1px solid var(--line)">
+  <div class="inner">
+    <h2 id="cmp">All ideas at a glance</h2>
+    <div class="scroll"><table>
+      <thead><tr><th>Idea</th><th>DELTA theme</th><th>First 5 seconds</th><th>Effort</th><th>Mockup</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table></div>
+    <footer><p>Mockups in <code>_preview/playground-ideas/</code> on branch <code>claude/playground-ideas</code>. The live site is unchanged. No facts about DELTA are invented here; the story in “Three choices” and the curator notes in “Frame it” are placeholders.</p></footer>
+  </div>
+</section>
+
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script>
+{
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const card = (d, i) => `<a class="card" href="${d.slug}.html">
+      <img src="thumbs/${d.slug.slice(0, 2)}.jpg" alt="" loading="lazy" width="520" height="470">
+      <span class="body"><span class="n">${i + 1} · ${esc(d.family)}</span><h3>${esc(d.name)}</h3><p>${esc(d.tagline)}</p>
+      <span class="tags"><span class="tag">Effort ${d.effort}</span><span class="tag${d.status === "Full" ? "" : " sketch"}">${d.status === "Full" ? "Full mockup" : "Simpler sketch"}</span></span></span></a>`;
+  document.getElementById("grid1").innerHTML = IDEAS.slice(0, 12).map((d, i) => card(d, i)).join("");
+  document.getElementById("grid2").innerHTML = IDEAS.slice(12).map((d, i) => card(d, i + 12)).join("");
+  document.getElementById("rows").innerHTML = IDEAS.map((d, i) => `<tr><td><a href="${d.slug}.html">${i + 1}. ${esc(d.name)}</a></td><td>${esc(d.theme)}</td><td>${esc(d.first5)}</td><td>${d.effort}</td><td>${d.status === "Full" ? "Full" : "Sketch"}</td></tr>`).join("");
+  const V = [["14", 95], ["13", 88], ["15", 80], ["17", 78], ["01", 72], ["16", 70], ["08", 62], ["04", 50], ["07", 42], ["02", 35], ["03", 30], ["09", 28], ["06", 22], ["05", 20], ["10", 18], ["12", 15], ["11", 12]];
+  document.getElementById("verdicts").innerHTML = V.map(([n, v]) => { const d = IDEAS[+n - 1]; return `<li><b>${+n}. ${esc(d.name)}</b><span><span class="bar" role="img" aria-label="${v} out of 100"><i style="width:${v}%"></i></span></span></li>`; }).join("");
+}
+</script>
+</body>
+</html>

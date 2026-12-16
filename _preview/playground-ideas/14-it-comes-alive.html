@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>It comes alive · Δ playground idea 14</title>
+<link rel="stylesheet" href="shared/frame.css">
+<link rel="stylesheet" href="shared/tangram.css">
+<style>
+  .pg-bar { flex-direction: column; align-items: stretch; min-height: 7rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: space-between; }
+  .chips { margin: 0; }
+  #alive { transform-box: view-box; }
+  .fly #alive { animation: fly 2.6s ease-in-out infinite; }
+  .swim #alive { animation: swim 3s ease-in-out infinite; }
+  .bob #alive { animation: bob 2.6s ease-in-out infinite; }
+  .beat #alive { animation: beat 1.1s ease-in-out infinite; }
+  .launch #alive { animation: launch 2.8s var(--ease) infinite; }
+  .dance #alive { animation: dance .9s ease-in-out infinite alternate; }
+  .grow #alive { animation: grow 1.6s var(--ease) both, sway 3s 1.6s ease-in-out infinite; }
+  .spin #alive { animation: spin 14s linear infinite; }
+  @keyframes fly { 0%, 100% { transform: translate(0, 0) rotate(-2deg); } 50% { transform: translate(10px, -22px) rotate(2deg); } }
+  @keyframes swim { 0%, 100% { transform: translateX(-16px) skewY(2deg); } 50% { transform: translateX(16px) skewY(-2deg); } }
+  @keyframes bob { 0%, 100% { transform: rotate(-3deg) translateY(0); } 50% { transform: rotate(3deg) translateY(6px); } }
+  @keyframes beat { 0%, 60%, 100% { transform: scale(1); } 20% { transform: scale(1.07); } 40% { transform: scale(1.02); } }
+  @keyframes launch { 0%, 15% { transform: translateY(0); } 55% { transform: translateY(-50px); } 100% { transform: translateY(0); } }
+  @keyframes dance { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+  @keyframes grow { from { transform: scale(1, .6); } to { transform: scale(1, 1); } }
+  @keyframes sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .cue { fill: none; stroke: var(--ink); stroke-opacity: .35; stroke-width: 2.5; stroke-linecap: round; }
+  .glow { fill: url(#warm); }
+  .glow-anim { animation: glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 50% { opacity: .55; } }
+  .sun { fill: var(--warm); }
+  .sun-anim { animation: rise 2s var(--ease) both; }
+  @keyframes rise { from { transform: translateY(70px); opacity: 0; } }
+  .label-word { font: 800 34px var(--font-display); font-stretch: 80%; fill: var(--ink); }
+  .label-by { font: 600 15px var(--font-body); fill: var(--muted); }
+</style>
+</head>
+<body data-idea="14-it-comes-alive">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 500" role="group" aria-labelledby="t d">
+        <title id="t">It comes alive</title>
+        <desc id="d">A delta made of seven pieces. Move the pieces to build something, name it, and it starts to behave like what you named.</desc>
+        <defs><radialGradient id="warm"><stop offset="0" stop-color="#DA6D40" stop-opacity=".55"/><stop offset="1" stop-color="#DA6D40" stop-opacity="0"/></radialGradient></defs>
+        <g id="behind"></g>
+        <path class="tg-ghost" id="ghost"/>
+        <g id="alive"><g id="layer"></g></g>
+        <g id="front"></g>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Pull the Δ apart. Make something.</p>
+        <form class="tg-form" id="form" hidden>
+          <label for="name">What is it?</label>
+          <input id="name" maxlength="30" autocomplete="off" placeholder="a bird, a boat, a heart…">
+          <button class="pg-btn" type="submit">That’s it</button>
+        </form>
+        <div class="row">
+          <div class="chips" id="sugg" hidden></div>
+          <span class="pg-btns">
+            <button class="pg-btn" type="button" id="flip" hidden>Flip <span aria-hidden="true">⇋</span></button>
+            <button class="pg-btn" type="button" id="reset" hidden>Back to Δ <span aria-hidden="true">↺</span></button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script src="shared/tangram.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), corner = document.getElementById("corner"), alive = document.getElementById("alive");
+  const cap = document.getElementById("cap"), form = document.getElementById("form"), input = document.getElementById("name");
+  const sugg = document.getElementById("sugg"), flipBtn = document.getElementById("flip"), resetBtn = document.getElementById("reset");
+  const behind = document.getElementById("behind"), front = document.getElementById("front");
+  const BEHAVIOURS = [
+    ["fly", /bird|eagle|crow|swan|dove|plane|kite|butterfly|dragon|angel|owl|gull|duck|wing|bat\b|parrot/],
+    ["swim", /fish|whale|shark|dolphin|submarine|seal\b|octopus/],
+    ["bob", /boat|ship|sail|yacht|canoe|ferry|raft/],
+    ["beat", /heart|love/],
+    ["launch", /rocket|arrow|spaceship|ufo|jet\b/],
+    ["glow", /house|home|tent|lamp|lighthouse|castle|church|temple|hut|cabin|camp/],
+    ["grow", /tree|plant|flower|forest|seed|cactus|leaf|bush/],
+    ["dance", /person|\bme\b|dancer|\bman\b|woman|child|kid|people|friend|robot|\bcat\b|\bdog\b|fox|horse|monster|giraffe|rabbit|bunny|bear/],
+    ["sunrise", /mountain|hill|volcano|pyramid|island|landscape|valley/],
+    ["spin", /star|\bsun\b|wheel|diamond|crystal|gem|snow/]
+  ];
+  const ALL = ["fly", "swim", "bob", "beat", "launch", "dance", "grow", "spin"];
+  let touched = false, named = false;
+
+  const tg = Tangram.create({
+    svg, layer: document.getElementById("layer"), unit: 72, origin: { x: 116, y: 375 },
+    bounds: { x0: 30, x1: 490, y0: 30, y1: 470 },
+    onChange(api, why) {
+      const off = api.offHome();
+      corner.classList.toggle("is-changed", off);
+      resetBtn.hidden = !off;
+      if (why === "home") { stop(); form.hidden = true; sugg.hidden = true; cap.textContent = "Pull the Δ apart. Make something."; return; }
+      if (named) { stop(); cap.textContent = "Changed it? Then what is it now?"; }
+      if (off) { form.hidden = false; sugg.hidden = false; if (!named && !input.value) cap.textContent = "When it looks like something, say what it is."; }
+    },
+    onStart() { touched = true; flipBtn.hidden = false; if (named) stop(); }
+  });
+  document.getElementById("ghost").setAttribute("d", tg.outlinePath(Lattice.PIECES.flatMap(p => p.cells)));
+  sugg.innerHTML = ["bird", "boat", "heart", "house", "rocket"].map(w => `<button class="chip" type="button">${w}</button>`).join("");
+  sugg.addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { input.value = b.textContent; name(); } });
+
+  function stop() {
+    named = false;
+    ALL.forEach(c => corner.classList.remove(c));
+    behind.innerHTML = ""; front.innerHTML = "";
+  }
+  function box() { // bounding box of the pieces, in SVG units
+    const r = document.getElementById("layer").getBoundingClientRect(), m = svg.getScreenCTM().inverse();
+    const p = (x, y) => { const q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); };
+    const a = p(r.left, r.top), b = p(r.right, r.bottom);
+    return { x0: a.x, y0: a.y, x1: b.x, y1: b.y, cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2 };
+  }
+  function name() {
+    let v = input.value.trim().replace(/\s+/g, " ").replace(/[.!?]+$/, "");
+    if (!v) return input.focus();
+    stop(); named = true;
+    const b = box(), low = v.toLowerCase();
+    const hit = BEHAVIOURS.find(([, re]) => re.test(low));
+    const kind = hit ? hit[0] : "label";
+    alive.style.transformOrigin = kind === "grow" ? `${b.cx}px ${b.y1}px` : `${b.cx}px ${b.cy}px`;
+    const anim = !PG.reduced;
+    if (["fly", "swim", "bob", "beat", "launch", "dance", "grow", "spin"].includes(kind) && anim) corner.classList.add(kind);
+    // still details that say the same thing without motion
+    if (kind === "bob") front.innerHTML = `<path class="cue" d="M${b.x0 - 40} ${b.y1 + 14} q30 -14 60 0 t60 0 t60 0 t60 0 t60 0 t60 0"/>`;
+    if (kind === "fly") behind.innerHTML = `<path class="cue" d="M${b.x1 + 10} ${b.y0 - 10} q10 -10 20 0 q10 -10 20 0"/><path class="cue" d="M${b.x0 - 30} ${b.y0 + 20} q8 -8 16 0 q8 -8 16 0"/>`;
+    if (kind === "swim") behind.innerHTML = `<circle class="cue" cx="${b.x1 + 18}" cy="${b.y0 + 4}" r="6"/><circle class="cue" cx="${b.x1 + 30}" cy="${b.y0 - 22}" r="9"/>`;
+    if (kind === "launch") behind.innerHTML = [-24, 0, 24].map(dx => `<path class="cue" d="M${b.cx + dx} ${b.y1 + 14} L${b.cx + dx} ${b.y1 + 50}"/>`).join("");
+    if (kind === "glow") behind.innerHTML = `<circle class="glow${anim ? " glow-anim" : ""}" cx="${b.cx}" cy="${b.cy}" r="${Math.max(b.x1 - b.x0, b.y1 - b.y0) * .75}"/>`;
+    if (kind === "sunrise") behind.innerHTML = `<circle class="sun${anim ? " sun-anim" : ""}" cx="${b.x1 - 20}" cy="${b.y0 + 10}" r="34"/>`;
+    if (kind === "beat" || kind === "dance" || kind === "grow" || kind === "spin" || kind === "label") {
+      front.innerHTML = "";
+      const t = PG.el("text", { "class": "label-word", x: b.cx, y: Math.min(488, b.y1 + 44), "text-anchor": "middle" }, kind === "label" ? front : null);
+      if (kind === "label") { t.textContent = "“" + v + "”"; const by = PG.el("text", { "class": "label-by", x: b.cx, y: Math.min(498, b.y1 + 66), "text-anchor": "middle" }, front); by.textContent = "made by you, just now"; }
+    }
+    const thing = /^(a|an|the|my|our)\b/i.test(v) ? v : (/^[aeiou]/i.test(v) ? "an " : "a ") + v;
+    cap.innerHTML = "";
+    const st = document.createElement("strong");
+    if (kind === "label") { st.textContent = "“" + v.charAt(0).toUpperCase() + v.slice(1) + ".” "; cap.append(st, "Nobody else would have seen that in seven triangles. You made it mean something."); }
+    else { st.textContent = "It’s " + thing.toLowerCase() + ". "; cap.append(st, "Because you said so. That’s meaning-making."); }
+    PG.announce(cap.textContent);
+  }
+  form.addEventListener("submit", e => { e.preventDefault(); name(); });
+  flipBtn.addEventListener("click", () => tg.flip(tg.active() || tg.byId.big));
+  resetBtn.addEventListener("click", () => { stop(); input.value = ""; tg.home(); flipBtn.hidden = true; });
+}
+</script>
+</body>
+</html>

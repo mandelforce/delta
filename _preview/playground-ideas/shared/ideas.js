@@ -1,0 +1,147 @@
+/* The 12 ideas: one source for the gallery and for the notes under each mockup. */
+window.IDEAS = [
+  {
+    slug: "01-make-and-name", name: "Make & name", family: "Tangram I (your seed idea)",
+    tagline: "Pull the Δ apart, build anything, give it a name.",
+    status: "Full", effort: "M", theme: "Meaning-making, agency",
+    first5: "They see the familiar Δ, made of seven pieces with thin seams between them. They pull one piece out and it snaps to the grid. A tap turns it.",
+    meaning: "Meaning isn’t in the pieces. It comes from how you arrange them and what you call the result. Once something is built, a small field asks “What did you make?”. Whatever the visitor types, the answer is: “Same seven pieces as the Δ. The meaning is yours.” That is DELTA’s job in one gesture: design the pieces so that people make their own meaning.",
+    mobile: "Works the same at 300 px. The pieces are big enough for a thumb, and only the pieces block scrolling, so the empty area still scrolls the page. A tap turns a piece, so there are no tiny buttons.",
+    motion: "Pieces jump into place instead of gliding, and nothing moves on its own.",
+    effortWhy: "Snapping, turning, flipping and keyboard control already work in this mockup. Going live needs polish and testing on real phones.",
+    risks: "Open play with no ending can feel aimless, which is the complaint about today’s version. The naming step gives it an ending. A text field in a hero is unusual, so it stays optional. Nothing is stored or sent.",
+    keys: "Tab to a piece, arrow keys move it, R or Enter turns it, F flips it."
+  },
+  {
+    slug: "02-fill-the-shape", name: "Fill the shape", family: "Tangram II",
+    tagline: "Seven Δ pieces, five outlines: boat, bird, bridge, mountains, tent.",
+    status: "Full", effort: "M", theme: "Change, meaning-making",
+    first5: "They see the Δ and, next to it, the pale outline of a boat. They start moving pieces into the outline. They can switch to another outline or press “Show me”.",
+    meaning: "Every outline is made from exactly the seven pieces of the Δ: a boat (a journey), a bird (the bigger picture), a bridge (connection), mountains (a good challenge), a tent (a safe place to try). Δ means change, and here change is visible: the same parts, put together differently, mean something new.",
+    mobile: "On a phone the outline sits above the pieces and the board is smaller, but it is still playable with a thumb. “Show me” solves it for anyone who doesn’t want a puzzle right now.",
+    motion: "“Show me” puts the pieces in place without animating them.",
+    effortWhy: "Uses the same engine as Make & name, plus a check that the outline is covered. A small solver (included) guarantees that every outline can be made.",
+    risks: "A puzzle can take attention and time on a landing page, and failing a puzzle on someone’s homepage feels bad, so “Show me” must stay in view. The meanings attached to the shapes can feel like a poster, so keep them to a few words.",
+    keys: "Tab to a piece, arrow keys move it, R or Enter turns it, F flips it."
+  },
+  {
+    slug: "03-shape-words", name: "Shape words", family: "Tangram III",
+    tagline: "Tap a word and the Δ rebuilds itself into it. Then take over.",
+    status: "Full", effort: "S", theme: "Change, meaning-making, agency",
+    first5: "They see the Δ with a short row of words below it: boat, bird, bridge… They tap one and the seven pieces glide into that shape. Then they can grab any piece, or tap “Your turn”.",
+    meaning: "The Δ turns into something else and back again. One tap shows that DELTA makes different experiences from the same ingredients. It asks the least of the visitor and still lets anyone who wants more play with the pieces.",
+    mobile: "The word chips wrap onto two lines at 300 px, and tapping works as well as dragging.",
+    motion: "Pieces jump straight to their new places; only the caption changes.",
+    effortWhy: "Small once Make & name or Fill the shape exists, since it uses the same engine. Medium on its own.",
+    risks: "It is closer to a demo than to play, and some visitors will tap only once. For a hero corner that is fine.",
+    keys: "Tab to the words and press Enter, or Tab on to the pieces (arrow keys, R, F)."
+  },
+  {
+    slug: "04-find-the-angle", name: "Find the angle", family: "Perspective",
+    tagline: "Scattered shards make sense from one point of view only.",
+    status: "Full", effort: "M", theme: "Perspective-taking, transformative learning",
+    first5: "They see red and grey shards floating at different depths. Dragging sideways turns them in 3D, and at one angle they snap together into the Δ.",
+    meaning: "Perspective-taking: some things only make sense from where someone else stands. The confusing scatter (a small “disorienting dilemma”) turns into meaning once you shift your point of view. It is a tiny version of transformative learning.",
+    mobile: "Only sideways dragging is used, so vertical scrolling still works. The corner behaves like a slider: arrow keys work, and screen readers hear the current angle.",
+    motion: "No snapping animation and no drift: the shards follow the drag exactly, and nothing moves on its own.",
+    effortWhy: "A small amount of 3D projection in plain JavaScript, with no library.",
+    risks: "Once you have found the angle there is not much left to do, so the “aha” happens once. Shards in 3D can look like clutter beside a calm headline, so the starting scatter has to stay gentle.",
+    keys: "Tab to the corner, then use the left and right arrow keys."
+  },
+  {
+    slug: "05-prism", name: "Prism of perspectives", family: "Perspective",
+    tagline: "The logo’s prism splits one idea into the views of different people.",
+    status: "Full", effort: "M", theme: "Perspective-taking",
+    first5: "They see the grey prism from the logo, with a white beam going in and three coloured rays coming out, each landing on a person: a player, a teacher… They drag the light up or down and the rays sweep to other people.",
+    meaning: "One idea, seen from many perspectives. It uses the prism from the logo for what a prism does: split one beam into many. DELTA’s work starts with taking other people’s perspectives.",
+    mobile: "On a phone the labels are smaller and there are only seven of them. Drag the light source, or use the arrow keys.",
+    motion: "The rays jump to their new position instead of sweeping.",
+    effortWhy: "Simple drawing in SVG. The “optics” are faked and only need to look right.",
+    risks: "Reading words at the end of thin rays is fiddly at small sizes. The list of people needs care, or it reads like a list of personas.",
+    keys: "Tab to the light source, then use the up and down arrow keys."
+  },
+  {
+    slug: "06-ripple", name: "Ripple", family: "Systems",
+    tagline: "Every tile you flip flips its neighbours too.",
+    status: "Full", effort: "S", theme: "Systems thinking",
+    first5: "They see a Δ of 16 tiles, some red and some grey. Hovering a tile shows which neighbours it will change as well. A tap flips three or four tiles at once.",
+    meaning: "Systems thinking: every move touches something else. You reach the goal, a fully red Δ, only by watching the connections rather than the single tile. The hint always works, because the puzzle knows exactly which moves are left.",
+    mobile: "On a phone the tiles are big enough to tap, and the preview of affected tiles appears while you press.",
+    motion: "Tiles change colour straight away, with no ripple animation.",
+    effortWhy: "Small: a grid, a neighbour rule and a hint.",
+    risks: "It uses a well-known puzzle mechanic, so it may read as a game rather than a statement. It can frustrate, which is why it starts only three moves from solved and has a hint.",
+    keys: "Tab into the grid, arrow keys move between tiles, Enter flips."
+  },
+  {
+    slug: "07-tipping-point", name: "Tipping point", family: "Transformation",
+    tagline: "Small pulls bounce back. A real stretch changes the shape for good.",
+    status: "Full", effort: "S", theme: "Discomfort by design, transformative learning",
+    first5: "They see a calm red Δ with a handle on top. A small pull and it springs back. Pull past the dashed line and let go, and it settles into a new shape, with the old one left as a faint outline.",
+    meaning: "Discomfort by design and transformative learning: small nudges bounce back, and only a real stretch (the disorienting dilemma) changes the shape for good. The outline that stays behind is the Δ, the difference between the old view and the new one.",
+    mobile: "The pull handle is large and dragging starts only on the handle, so scrolling is not affected.",
+    motion: "No springy wobble: the shape simply returns, and the tipping happens at once.",
+    effortWhy: "Small: one draggable point, a threshold and a spring.",
+    risks: "The message depends on the short captions (Comfortable, Uncomfortable, Changed). Without them it is just a stretchy triangle.",
+    keys: "Tab to the handle. Arrow keys pull, Enter lets go."
+  },
+  {
+    slug: "08-three-choices", name: "Three choices", family: "Narrative",
+    tagline: "A tiny story in three choices. Your path lights up inside the Δ.",
+    status: "Full", effort: "M", theme: "Choice and consequence, interactive narrative",
+    first5: "They see a Δ made of dots (the story tree) and one line, “You step into a new world.”, with two buttons. They pick one, a branch lights up and the next line appears.",
+    meaning: "Choice and consequence, the heart of interactive narrative. After three choices the visitor sees their own path through the Δ, and the seven stories they didn’t take. Each choice says something about the person who made it.",
+    mobile: "Text and buttons stack. It is still three taps to an ending.",
+    motion: "Branches light up at once.",
+    effortWhy: "The code is small. Most of the work is writing: 15 short lines that are worth reading.",
+    risks: "This is the idea with the most text, and text competes with the headline. The story needs a writer’s care, and since Christian is a narrative designer it would also be a showcase. The story here is a placeholder.",
+    keys: "Tab to the choice buttons and press Enter."
+  },
+  {
+    slug: "09-play-inside-learning", name: "Play inside learning", family: "Manifesto",
+    tagline: "The manifesto as a shape: drag Play into Learning.",
+    status: "Full", effort: "S", theme: "“Playing is always learning…”",
+    first5: "They see two triangles: a small red one labelled Play and a large grey one labelled Learning. They drag Play inside Learning and the manifesto line appears.",
+    meaning: "The manifesto drawn as shapes. “Playing is always learning”: Play sits inside Learning. “But learning is not always playing”: all the grey that is left over. Visitors can then stretch Play to fill more of Learning, which is what DELTA does.",
+    mobile: "Two large targets that work with a thumb.",
+    motion: "Play snaps into place without gliding.",
+    effortWhy: "Small: two shapes, an overlap check and a resize handle.",
+    risks: "It looks like a diagram and is less playful than the others. It is very clear, though, and it repeats the manifesto further down the page.",
+    keys: "Tab to Play: arrow keys move it, + and − resize it."
+  },
+  {
+    slug: "10-reflection", name: "Reflection", family: "Transformation",
+    tagline: "One small shard, mirrored into a pattern that fills the Δ.",
+    status: "Sketch", effort: "S", theme: "Reflection, systems",
+    first5: "They see a Δ filled with a calm, kaleidoscope-like pattern. They drag a small shard inside the highlighted triangle and the whole pattern changes with it.",
+    meaning: "Reflection, as in critical reflection, turns a single experience into a pattern. One small move, mirrored many times, changes the whole picture.",
+    mobile: "The highlighted triangle is small on a phone. In production the drag should work anywhere in the Δ and be mapped back to it.",
+    motion: "Nothing moves on its own. The pattern follows the drag.",
+    effortWhy: "Small: one drawing reused 16 times with mirror transforms.",
+    risks: "It is the most decorative idea. Without its caption it reads as a screensaver, and the link to meaning is the weakest.",
+    keys: "Tab to the shard and use the arrow keys. R turns it."
+  },
+  {
+    slug: "11-in-tune", name: "In tune", family: "Resonance",
+    tagline: "Tap along with the Δ until everything resonates.",
+    status: "Sketch", effort: "M", theme: "Resonance, presence",
+    first5: "They see a still Δ with small triangles around it. On hover or tap the Δ starts to breathe slowly. When they tap in time, another small triangle joins the rhythm.",
+    meaning: "Resonance: an experience works when it meets the person. You don’t control it, you tune into it.",
+    mobile: "Tap anywhere in the corner. The rhythm is slow enough for a thumb.",
+    motion: "No pulsing or scaling. A ring fills up and the colour changes on the beat instead.",
+    effortWhy: "Timing feels harder to get right than it looks, and it needs testing with real people. Optional sound would add more work.",
+    risks: "Rhythm next to a headline is distracting, so it starts only after the visitor engages. Of all the ideas, this one is the hardest to read correctly at first glance.",
+    keys: "Tab to the corner and press Space in time."
+  },
+  {
+    slug: "12-from-to", name: "From → To", family: "Change",
+    tagline: "Drag from a “from” to a “to”. The Δ is the difference.",
+    status: "Sketch", effort: "S", theme: "Δ as difference",
+    first5: "They see grey shards labelled “From: telling” and an empty Δ outline labelled “To: experiencing”. They drag the handle across and the shards come together into the red Δ.",
+    meaning: "Δ is the difference between a “from” and a “to”, and what DELTA designs is that change. Each time you arrive, a new pair appears (content → meaning, one view → many views).",
+    mobile: "A wide horizontal slider that is easy to use with a thumb.",
+    motion: "The shards move exactly with the handle and do not drift on their own.",
+    effortWhy: "Small: a slider and an interpolation between two layouts.",
+    risks: "It gives the least agency (it is a slider), and the word pairs can read like marketing copy.",
+    keys: "Tab to the handle, then use the left and right arrow keys."
+  }
+];

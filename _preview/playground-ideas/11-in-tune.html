@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In tune · Δ playground idea 11</title>
+<link rel="stylesheet" href="shared/frame.css">
+<style>
+  #svg { cursor: pointer; outline: none; touch-action: manipulation; }
+  #svg:focus-visible .main { stroke: var(--ink); stroke-width: 4; }
+  .main { fill: var(--red); transform-box: fill-box; transform-origin: 50% 66%; }
+  .sat { fill: var(--prism); transform-box: fill-box; transform-origin: 50% 66%; transition: fill .5s; }
+  .sat.joined { fill: var(--red-deep); }
+  .beat .main, .beat .sat.joined { animation: breathe .6s var(--ease); }
+  @keyframes breathe { 0% { transform: scale(1); } 30% { transform: scale(1.08); } 100% { transform: scale(1); } }
+  .rm .beat .main, .rm .beat .sat.joined { fill: var(--warm); }
+  .ring { fill: none; stroke: var(--red); stroke-width: 3; opacity: .0; }
+  .rm .ring, .running .ring { opacity: .35; }
+  .tap { fill: none; stroke: var(--ink); stroke-width: 2; opacity: 0; }
+  .tap.show { animation: tap .5s ease-out; }
+  @keyframes tap { from { opacity: .5; } to { opacity: 0; } }
+  .rm .tap.show { animation: none; opacity: .4; }
+</style>
+</head>
+<body data-idea="11-in-tune">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 470" tabindex="0" role="button" aria-labelledby="t d">
+        <title id="t">In tune</title>
+        <desc id="d">A red delta surrounded by six small grey triangles. Tap, click or press Space in time with the delta's slow rhythm. Each tap in time makes another small triangle join in.</desc>
+        <circle class="ring" id="ring" cx="260" cy="250" r="200" transform="rotate(-90 260 250)"/>
+        <g id="sats"></g>
+        <path class="main" id="main" d="M260 150 L340 300 L180 300 Z"/>
+        <circle class="tap" id="tap" cx="260" cy="250" r="120"/>
+      </svg>
+      <div class="pg-bar">
+        <p class="pg-cap" id="cap" aria-live="polite">Tap to begin. Then tap along with the Δ.</p>
+        <span class="pg-btns"><button class="pg-btn" type="button" id="sound" aria-pressed="false">Sound off</button></span>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), corner = document.getElementById("corner"), cap = document.getElementById("cap");
+  const ring = document.getElementById("ring"), tapC = document.getElementById("tap"), soundBtn = document.getElementById("sound");
+  const PERIOD = 1400, WINDOW = 200, N = 6, C = { x: 260, y: 250 };
+  const sats = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 - Math.PI / 2, x = C.x + 175 * Math.cos(a), y = C.y + 10 + 165 * Math.sin(a), r = 26;
+    sats.push(PG.el("path", { "class": "sat", d: `M${x} ${y - r} L${x + r * .9} ${y + r * .6} L${x - r * .9} ${y + r * .6} Z` }, document.getElementById("sats")));
+  }
+  const circ = 2 * Math.PI * 200;
+  ring.setAttribute("stroke-dasharray", `0 ${circ}`);
+
+  let t0 = null, joined = 0, raf = null, lastBeat = -1, audio = null, soundOn = false;
+  function beatIndex(t) { return Math.floor((t - t0) / PERIOD); }
+  function loop(now) {
+    const i = beatIndex(now);
+    if (i !== lastBeat) {
+      lastBeat = i;
+      corner.classList.remove("beat"); void corner.offsetWidth; corner.classList.add("beat");
+      if (soundOn) click(joined >= N ? 660 : 440);
+    }
+    const ph = ((now - t0) % PERIOD) / PERIOD;
+    ring.setAttribute("stroke-dasharray", `${(ph * circ).toFixed(1)} ${circ}`);
+    raf = requestAnimationFrame(loop);
+  }
+  function start() {
+    t0 = performance.now(); lastBeat = -1; corner.classList.add("running");
+    raf = requestAnimationFrame(loop);
+    cap.textContent = "Tap when the Δ pulses.";
+  }
+  function tap() {
+    const now = performance.now();
+    if (t0 === null) { start(); return; }
+    tapC.classList.remove("show"); void tapC.getBoundingClientRect(); tapC.classList.add("show");
+    const off = (now - t0) % PERIOD, err = Math.min(off, PERIOD - off);
+    if (joined >= N) return;
+    if (err < WINDOW) {
+      sats[joined].classList.add("joined"); joined++;
+      if (joined >= N) { cap.innerHTML = "<strong>In tune.</strong> That’s resonance: when an experience meets the person."; PG.announce(cap.textContent); }
+      else cap.textContent = joined === 1 ? "Yes. One joins in." : joined + " of " + N + " in tune.";
+    } else cap.textContent = off < PERIOD / 2 ? "A little late. Feel the rhythm." : "A little early. Wait for it.";
+  }
+  svg.addEventListener("pointerdown", e => { if (e.button > 0) return; tap(); });
+  svg.addEventListener("keydown", e => { if (e.key === " " || e.key === "Enter") { e.preventDefault(); if (!e.repeat) tap(); } });
+  function click(f) {
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(.12, audio.currentTime); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + .25);
+      o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .3);
+    } catch (e) {}
+  }
+  soundBtn.addEventListener("click", () => { soundOn = !soundOn; soundBtn.setAttribute("aria-pressed", soundOn); soundBtn.textContent = soundOn ? "Sound on" : "Sound off"; soundBtn.classList.toggle("is-on", soundOn); });
+}
+</script>
+</body>
+</html>

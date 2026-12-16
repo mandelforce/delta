@@ -1,0 +1,63 @@
+/* Round 2: versions of the approach that best lets visitors feel they made the meaning. */
+window.IDEAS = (window.IDEAS || []).concat([
+  {
+    slug: "13-what-do-you-see", name: "What do you see?", family: "Round 2 · You made meaning",
+    tagline: "One ambiguous shape. Your answer turns it into that thing. Turn it over and it becomes something else.",
+    status: "Full", effort: "S", theme: "Meaning-making, perspective",
+    first5: "They see seven triangles in a V shape and the question “What do you see?”. They tap “A bird” and small details appear: the shape now is a bird. Then “Turn it over” gives the same pieces upside down: “And now?”",
+    meaning: "The shape never changes. Only the reading does. The page lets the visitor feel that the bird came from them, and that the same pieces mean something else from another side. That is meaning-making and perspective-taking in two taps, with nothing to build.",
+    mobile: "Large tap targets (chips). It works one-handed in two taps.",
+    motion: "The details appear without drawing in, and turning over is instant.",
+    effortWhy: "Small: one fixed arrangement, a few decorations per reading and a free-text option.",
+    risks: "The suggested readings steer people. The “Something else” option matters, so that people can bring their own meaning. The decorations need a good illustrator’s hand.",
+    keys: "Tab to the answers and press Enter; the pieces can still be moved."
+  },
+  {
+    slug: "14-it-comes-alive", name: "It comes alive", family: "Round 2 · You made meaning",
+    tagline: "Build anything and name it. The shape starts behaving like what you named.",
+    status: "Full", effort: "M", theme: "Meaning-making, agency",
+    first5: "They pull the Δ apart and the field “What is it?” appears. They type “bird”, and their arrangement starts to fly. “Boat” rocks on a wave, “heart” beats and “house” lights up.",
+    meaning: "This is the crucial moment as a payoff: you decided what it is, and the world accepted it. The shape does not have to look like a bird; naming it makes it one. That is exactly what meaningful interactive experiences do: they take the player’s meaning seriously.",
+    mobile: "As in Make & name, and the typed name is short. A row of suggestions saves typing on a phone.",
+    motion: "No movement: instead the matching still detail appears (a wave line, a glow, a sun).",
+    effortWhy: "The tangram engine already exists. The work is a small word list (about 40 words, 10 behaviours) plus a friendly fallback for everything else.",
+    risks: "Unknown words get only the fallback (a label), which can feel like a miss, so the fallback has to be lovely too. Rude words need a quiet filter.",
+    keys: "Tab to a piece, arrow keys move it, R turns it, F flips it; then type a name."
+  },
+  {
+    slug: "15-frame-it", name: "Frame it", family: "Round 2 · You made meaning",
+    tagline: "Make an arrangement, press “Frame it”, and it becomes an artwork with a museum label.",
+    status: "Full", effort: "M", theme: "Meaning-making, reflection",
+    first5: "They nudge a few pieces and press “Frame it”. A frame appears, with a label: “Untitled No. 7, visitor, 2026. Seven triangles on screen.” and a short curator’s note about their own arrangement.",
+    meaning: "Framing makes people look for meaning, and the note shows how much meaning an arrangement can hold. It is a playful mirror of reflection: someone reads your choices back to you. The visitor sees that the meaning started with their moves.",
+    mobile: "The label sits under the frame. Typing a title is optional.",
+    motion: "The frame appears without a fade.",
+    effortWhy: "The note is put together from simple measures (spread, balance, the loner piece, where the red piece is). No AI is needed.",
+    risks: "Art-speak can feel ironic. The tone should be warm, not mocking. Notes repeat after many tries.",
+    keys: "Tab to a piece, arrow keys move it, R turns it; then Tab to “Frame it”."
+  },
+  {
+    slug: "16-triangle-poem", name: "Triangle poem", family: "Round 2 · You made meaning",
+    tagline: "Three triangles, each turning through six words. Together they make a sentence nobody planned.",
+    status: "Full", effort: "S", theme: "Choice and consequence, meaning-making",
+    first5: "They see three triangles reading “We · play · with the rules.” A tap turns one triangle and its word changes: “We · question · the rules.” The sentence on top updates.",
+    meaning: "216 possible sentences, and the visitor picks the one that means something to them. It is narrative design in miniature: the author made the pieces, the player makes the meaning. When they stop, the page says “You wrote that.”",
+    mobile: "Three large triangles side by side; tapping is easy.",
+    motion: "Triangles turn instantly instead of rotating.",
+    effortWhy: "Small: three word lists and a turn per tap. The work is in writing words that combine well.",
+    risks: "Some combinations are odd or unintentionally funny, which is part of the charm but needs a check. It is the most word-heavy idea, though it is short.",
+    keys: "Tab to a triangle and press Enter to turn it."
+  },
+  {
+    slug: "17-constellation", name: "Constellation", family: "Round 2 · You made meaning",
+    tagline: "Connect scattered points into triangles and name your constellation.",
+    status: "Full", effort: "M", theme: "Meaning-making, systems",
+    first5: "They see a few scattered points, like stars. They tap one, then another, and a line appears. When three lines close, the triangle fills red. After a few, the prompt asks “What is it?”, and their name appears in the sky.",
+    meaning: "People have always made meaning by connecting dots: constellations are random stars with a story. The visitor does the oldest kind of meaning-making there is, and the page says so.",
+    mobile: "Points have large invisible tap areas. Drawing works by tapping, not by precise dragging.",
+    motion: "Lines appear without drawing in.",
+    effortWhy: "Lines, triangle detection and naming. Choosing the points so that good shapes are possible takes some care.",
+    risks: "Selecting two points one after the other is less obvious than dragging; the first tap needs clear feedback.",
+    keys: "Tab between points, press Enter on two points to connect them."
+  }
+]);

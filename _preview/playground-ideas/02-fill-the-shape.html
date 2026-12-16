@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fill the shape · Δ playground idea 2</title>
+<link rel="stylesheet" href="shared/frame.css">
+<link rel="stylesheet" href="shared/tangram.css">
+<style>
+  .pg-bar { flex-direction: column; align-items: stretch; min-height: 5.5rem; }
+  .row { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: space-between; }
+  .chips { margin: 0; }
+  .chip .done { color: var(--red); }
+  .chip[aria-pressed="true"] .done { color: var(--blush); }
+</style>
+</head>
+<body data-idea="02-fill-the-shape">
+<header class="topbar"></header>
+<main>
+  <div class="stage"><div class="device"><section class="hero">
+    <div class="hero-text"></div>
+    <div class="corner" id="corner">
+      <svg class="pg-svg" id="svg" viewBox="0 0 520 500" role="group" aria-labelledby="t d">
+        <title id="t">Fill the shape</title>
+        <desc id="d">Above: the outline of a shape. Below: a delta made of seven pieces. Move the pieces into the outline.</desc>
+        <path class="tg-target" id="target"/>
+        <path class="tg-target-line" id="targetLine"/>
+        <path class="tg-ghost" id="ghost"/>
+        <g id="layer"></g>
+      </svg>
+      <div class="pg-bar">
+        <div class="chips" id="chips" role="group" aria-label="Choose an outline"></div>
+        <p class="pg-cap" id="cap" aria-live="polite"></p>
+        <div class="row">
+          <span></span>
+          <span class="pg-btns">
+            <button class="pg-btn" type="button" id="flip">Flip <span aria-hidden="true">⇋</span></button>
+            <button class="pg-btn" type="button" id="show">Show me</button>
+            <button class="pg-btn" type="button" id="reset">Back to Δ <span aria-hidden="true">↺</span></button>
+          </span>
+        </div>
+      </div>
+    </div>
+  </section></div></div>
+  <section class="notes"></section>
+</main>
+<script src="shared/ideas.js"></script>
+<script src="shared/ideas2.js"></script>
+<script src="shared/frame.js"></script>
+<script src="shared/lattice.js"></script>
+<script src="shared/shapes.js"></script>
+<script src="shared/tangram.js"></script>
+<script>
+{
+  const svg = document.getElementById("svg"), corner = document.getElementById("corner"), cap = document.getElementById("cap");
+  const S = 46, O = { x: 168, y: 478 }, CENTER = { x: 260, y: 128 };
+  const shapes = SHAPES.filter(s => s.id !== "delta");
+  const solved = {};
+  let cur = null, shownByHelp = false;
+
+  const tg = Tangram.create({
+    svg, layer: document.getElementById("layer"), unit: S, origin: O,
+    bounds: { x0: 24, x1: 496, y0: 24, y1: 480 },
+    onChange(api, why) {
+      corner.classList.toggle("is-changed", api.offHome());
+      if (why === "show") shownByHelp = true; else if (why !== "set") shownByHelp = false;
+      check();
+    }
+  });
+  document.getElementById("ghost").setAttribute("d", tg.outlinePath(Lattice.PIECES.flatMap(p => p.cells)));
+
+  function offsetFor(cells) {
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    cells.forEach(c => c.forEach(v => { const q = Lattice.toXY(v, S); x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); }));
+    const f = Lattice.fromXY(CENTER.x - O.x - (x0 + x1) / 2, CENTER.y - O.y - (y0 + y1) / 2, S);
+    return Lattice.nearestPoint(f[0], f[1]);
+  }
+  shapes.forEach(s => { s.cells = Lattice.parse(s.rows); s.off = offsetFor(s.cells); s.keys = new Set(s.cells.map(c => { const o = c.map(v => [v[0] + s.off[0], v[1] + s.off[1]]); return Lattice.key(o); })); });
+
+  const chips = document.getElementById("chips");
+  chips.innerHTML = shapes.map(s => `<button class="chip" type="button" data-id="${s.id}" aria-pressed="false">${s.word}<span class="done" hidden aria-label=", done"> ✓</span></button>`).join("");
+  chips.addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) choose(b.dataset.id); });
+
+  function choose(id) {
+    cur = shapes.find(s => s.id === id);
+    chips.querySelectorAll(".chip").forEach(b => b.setAttribute("aria-pressed", b.dataset.id === id));
+    const d = tg.cellsPath(cur.cells, cur.off);
+    document.getElementById("target").setAttribute("d", d);
+    document.getElementById("targetLine").setAttribute("d", tg.outlinePath(cur.cells, cur.off));
+    document.getElementById("d").textContent = "Above: the outline of " + cur.label + ". Below: seven pieces. Move the pieces into the outline.";
+    check(true);
+  }
+  function check(fresh) {
+    if (!cur) return;
+    const got = tg.cellKeys();
+    const ok = !got.overlap && Object.keys(got.keys).length === 16 && [...cur.keys].every(k => got.keys[k]);
+    corner.classList.toggle("is-solved", ok);
+    cap.textContent = "";
+    if (ok) {
+      solved[cur.id] = true;
+      chips.querySelector(`[data-id="${cur.id}"] .done`).hidden = false;
+      const [head, ...rest] = cur.caption.split(". ");
+      const st = document.createElement("strong"); st.textContent = head + ". ";
+      cap.append(shownByHelp ? "Here’s one way. " : "", st, rest.join(". ") + " Same seven pieces as the Δ.");
+    } else {
+      const inside = [...cur.keys].filter(k => got.keys[k]).length;
+      cap.textContent = fresh || inside === 0
+        ? "Fill " + cur.label + " with the seven pieces. Tap a piece to turn it."
+        : inside + " of 16 triangles filled.";
+    }
+  }
+
+  document.getElementById("flip").addEventListener("click", () => tg.flip(tg.active() || tg.byId.big));
+  document.getElementById("show").addEventListener("click", () => {
+    const sol = Lattice.solve(cur.cells, 1)[0];
+    tg.setSolution(sol, cur.off, "show");
+  });
+  document.getElementById("reset").addEventListener("click", () => tg.home());
+  choose("boat");
+}
+</script>
+</body>
+</html>
