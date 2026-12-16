@@ -794,11 +794,7 @@ html:not(.js) .twist-btn { display: none; }
 .project-link:hover { color: var(--maroon); text-decoration-color: currentColor; }
 
 /* Small, slow animations inside project visuals */
-.v-zhobia .path-red { stroke-dasharray: 420; stroke-dashoffset: 420; transition: stroke-dashoffset 1.6s var(--ease) .3s; }
-.v-zhobia.is-visible .path-red, .is-visible .v-zhobia .path-red { stroke-dashoffset: 0; }
-.v-zenctuary .sun { animation: drift 9s ease-in-out infinite alternate; }
 .v-pep .pointer { animation: bob 4s ease-in-out infinite alternate; }
-.v-educoach .ido { animation: bob 3.2s ease-in-out infinite alternate; }
 
 /* 7e. Talks --------------------------------------------------------------- */
 .talks { background: var(--stone); }
@@ -969,7 +965,6 @@ html:not(.js) .twist-btn { display: none; }
 .footer-delta { font-size: 1.4rem; color: var(--red); line-height: 1; }
 
 /* 9. Motion --------------------------------------------------------------- */
-@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(-14px, 8px); } }
 @keyframes bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 
 
@@ -1006,7 +1001,6 @@ html:not(.js) .twist-btn { display: none; }
   .js .perspectives-figure .tri,
   .js .perspectives-figure .tri-core,
   .js .perspectives-figure .tri-core-label { opacity: 1 !important; transform: none !important; }
-  .v-zhobia .path-red { stroke-dashoffset: 0; }
 }
 
 /* 10. Responsive ---------------------------------------------------------- */
