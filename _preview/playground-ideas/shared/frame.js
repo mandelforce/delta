@@ -14,6 +14,8 @@
   var i = ideas.findIndex(function (d) { return d.slug === slug; });
   var idea = ideas[i];
 
+  // the gallery: index.html locally, the artifact's root page when published
+  var HOME = location.protocol === "file:" || /\/_preview\//.test(location.pathname) ? "index.html" : "./";
   function qs() {
     var p = [];
     if (params.get("rm") === "1") p.push("rm=1");
@@ -29,7 +31,7 @@
   if (bar && idea) {
     var prev = ideas[(i + ideas.length - 1) % ideas.length], next = ideas[(i + 1) % ideas.length];
     bar.innerHTML =
-      '<a class="home" href="index.html' + qs() + '"><b aria-hidden="true">Δ</b> Playground ideas</a>' +
+      '<a class="home" href="' + HOME + qs() + '"><b aria-hidden="true">Δ</b> Playground ideas</a>' +
       '<span class="tgls">' +
       '<button class="tgl" type="button" id="tgl-phone" aria-pressed="' + phone + '">Phone width</button>' +
       '<button class="tgl" type="button" id="tgl-rm" aria-pressed="' + reduced + '"' + (mq.matches ? ' disabled title="Your system already asks for reduced motion"' : "") + '>Reduced motion</button>' +
