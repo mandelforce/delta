@@ -71,7 +71,7 @@
   --container: 1240px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
   --header-h: 72px;
-  --section-pad: clamp(5rem, 11vw, 9.5rem);
+  --section-pad: clamp(3.75rem, 8vw, 6.5rem);
 
   --ease: cubic-bezier(.22, .8, .24, 1);
 }
@@ -520,14 +520,23 @@ html:not(.js) .pg-bar { display: none; }
 
 .perspectives { background: var(--stone); }
 
-.h-sub {
+.approach-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2.5rem, 6vw, 6rem);
+  align-items: start;
+}
+.approach-grid .manifesto { margin: 0; }
+.approach-grid .manifesto blockquote p { font-size: clamp(2rem, 1.1rem + 2.6vw, 3.6rem); max-width: 14ch; }
+.approach-grid .manifesto figcaption { margin-left: 0; font-size: 1.05rem; }
+.approach-title {
   font-family: var(--font-display);
-  font-stretch: 78%;
+  font-stretch: 85%;
   font-weight: 800;
-  font-size: clamp(1.8rem, 1.2rem + 2vw, 2.8rem);
-  line-height: 1;
-  max-width: 24ch;
-  margin: clamp(4rem, 8vw, 6rem) 0 0;
+  font-size: clamp(1.25rem, 1rem + .8vw, 1.6rem);
+  line-height: 1.2;
+  margin: 0 0 1.5rem;
+  padding-top: clamp(2rem, 4vw, 3rem);
   text-wrap: balance;
 }
 
@@ -548,41 +557,6 @@ html:not(.js) .pg-bar { display: none; }
   line-height: 1;
   color: var(--red);
 }
-
-.perspectives-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(2.5rem, 6vw, 6rem);
-  align-items: center;
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-}
-
-.perspectives-figure svg { width: 100%; max-width: 560px; margin-inline: auto; overflow: visible; }
-.tri {
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-linejoin: round;
-  transition: fill .4s var(--ease), stroke-width .4s var(--ease), transform 1.2s var(--ease), opacity .6s;
-}
-.tri-1 { fill: rgba(190, 30, 45, .16); stroke: var(--red); }
-.tri-2 { fill: rgba(23, 23, 23, .07); }
-.tri-3 { fill: rgba(150, 152, 155, .2); }
-.tri-core { fill: var(--red); transition: opacity .8s .6s var(--ease), transform .8s .6s var(--ease); transform-box: fill-box; transform-origin: 50% 70%; }
-.tri-core-label {
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 58px;
-  fill: var(--paper);
-  pointer-events: none;
-  transition: opacity .8s .9s;
-}
-.tri-nums text { font-family: var(--font-display); font-weight: 800; font-size: 20px; fill: var(--ink); }
-
-.perspectives-figure.hl-1 .tri-1 { fill: rgba(190, 30, 45, .34); stroke-width: 3; }
-.perspectives-figure.hl-2 .tri-2 { fill: rgba(23, 23, 23, .18); stroke-width: 3; }
-.perspectives-figure.hl-3 .tri-3 { fill: rgba(150, 152, 155, .45); stroke-width: 3; }
-
-.figure-caption { margin-top: 1.25rem; text-align: center; font-size: .9rem; color: var(--muted); }
 
 .perspective-list { counter-reset: none; }
 .perspective {
@@ -970,14 +944,6 @@ html:not(.js) .twist-btn { display: none; }
 .js .reveal.is-visible { opacity: 1; transform: none; }
 
 /* Perspectives: the three triangles converge, then the Δ emerges */
-.js .perspectives-figure .tri-1 { transform: translate(0, -40px); opacity: 0; }
-.js .perspectives-figure .tri-2 { transform: translate(-40px, 25px); opacity: 0; }
-.js .perspectives-figure .tri-3 { transform: translate(40px, 25px); opacity: 0; }
-.js .perspectives-figure .tri-core { opacity: 0; transform: scale(.6); }
-.js .perspectives-figure .tri-core-label { opacity: 0; }
-.js .perspectives-figure.is-visible .tri { transform: none; opacity: 1; }
-.js .perspectives-figure.is-visible .tri-core { opacity: 1; transform: none; }
-.js .perspectives-figure.is-visible .tri-core-label { opacity: 1; }
 
 /* Hero entrance */
 .js .hero-title .line { opacity: 0; transform: translateY(.35em); animation: rise .9s var(--ease) forwards; }
@@ -994,10 +960,7 @@ html:not(.js) .twist-btn { display: none; }
     transition-delay: 0s !important;
   }
   .js .reveal,
-  .js .hero-title .line,
-  .js .perspectives-figure .tri,
-  .js .perspectives-figure .tri-core,
-  .js .perspectives-figure .tri-core-label { opacity: 1 !important; transform: none !important; }
+  .js .hero-title .line { opacity: 1 !important; transform: none !important; }
 }
 
 /* 10. Responsive ---------------------------------------------------------- */
@@ -1066,7 +1029,7 @@ html:not(.js) .twist-btn { display: none; }
   .hero-proof { order: 1; }
 
   .services-grid,
-  .perspectives-grid,
+  .approach-grid,
   .talks-grid,
   .about-grid,
   .project-featured { grid-template-columns: 1fr; }
@@ -1074,7 +1037,6 @@ html:not(.js) .twist-btn { display: none; }
   .project-featured .project-visual { margin-bottom: .2rem; }
   .service, .service + .service { padding: 2rem 0; border-left: 0; }
   .service .s-num, .service:last-child .s-num { right: 0; top: 2rem; }
-  .perspectives-figure svg { max-width: 440px; }
   .talks-list-wrap { padding-top: 0; }
   .portrait { position: static; max-width: 420px; }
 
