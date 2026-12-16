@@ -10,7 +10,7 @@ window.IDEAS = [
     motion: "Pieces jump into place instead of gliding, and nothing moves on its own.",
     effortWhy: "Snapping, turning, flipping and keyboard control already work in this mockup. Going live needs polish and testing on real phones.",
     risks: "Open play with no ending can feel aimless, which is the complaint about today’s version. The naming step gives it an ending. A text field in a hero is unusual, so it stays optional. Nothing is stored or sent.",
-    keys: "Tab to a piece, arrow keys move it, R or Enter turns it, F flips it."
+    keys: "Tab to a piece, arrow keys move it (Shift for small steps), R or Enter turns it, F flips it."
   },
   {
     slug: "02-fill-the-shape", name: "Fill the shape", family: "Tangram II",
@@ -22,7 +22,7 @@ window.IDEAS = [
     motion: "“Show me” puts the pieces in place without animating them.",
     effortWhy: "Uses the same engine as Make & name, plus a check that the outline is covered. A small solver (included) guarantees that every outline can be made.",
     risks: "A puzzle can take attention and time on a landing page, and failing a puzzle on someone’s homepage feels bad, so “Show me” must stay in view. The meanings attached to the shapes can feel like a poster, so keep them to a few words.",
-    keys: "Tab to a piece, arrow keys move it, R or Enter turns it, F flips it."
+    keys: "Tab to a piece, arrow keys move it (Shift for small steps), R or Enter turns it, F flips it."
   },
   {
     slug: "03-shape-words", name: "Shape words", family: "Tangram III",

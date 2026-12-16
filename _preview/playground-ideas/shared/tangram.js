@@ -61,6 +61,15 @@
     var byId = {};
     pieces.forEach(function (p) { byId[p.def.id] = p; });
     var active = null;
+    // Snapping: a fine grid (a quarter triangle) so pieces can sit anywhere, plus a
+    // "magnet" that clicks a piece onto the whole-triangle grid when it's dropped close to it.
+    var fine = opts.snap || 4, magnet = opts.magnet == null ? .3 : opts.magnet;
+    function snap(fa, fb) {
+      var w = L.nearestPoint(fa, fb), dx = (w[0] - fa) + (w[1] - fb) / 2, dy = (w[1] - fb) * L.H;
+      if (Math.hypot(dx, dy) < magnet) return w;
+      var f = L.nearestPoint(fa * fine, fb * fine);
+      return [f[0] / fine, f[1] / fine];
+    }
 
     function px(t) { var q = L.toXY(t, s); return { x: O.x + q.x, y: O.y + q.y }; }
     function apply(p, drag) {
@@ -94,7 +103,7 @@
       var st = { j: p.st.j + (p.st.F > 0 ? dir : -dir), F: p.st.F, t: [0, 0] };
       var c1 = centerPx(p, st);
       var f = L.fromXY(c0.x - c1.x, c0.y - c1.y, s);
-      st.t = L.nearestPoint(f[0], f[1]);
+      st.t = snap(f[0], f[1]);
       p.st = st; keepInside(p); apply(p); changed("turn", p);
     }
     function flip(p) {
@@ -102,7 +111,7 @@
       var st = { j: p.st.j, F: -p.st.F, t: [0, 0] };
       var c1 = centerPx(p, st);
       var f = L.fromXY(c0.x - c1.x, c0.y - c1.y, s);
-      st.t = L.nearestPoint(f[0], f[1]);
+      st.t = snap(f[0], f[1]);
       p.st = st; keepInside(p); apply(p); changed("flip", p);
     }
 
@@ -115,13 +124,14 @@
       var p = byId[g.dataset.id];
       var pt = PG.svgPoint(svg, e);
       drag = { p: p, x0: pt.x, y0: pt.y, d: { x: 0, y: 0 }, t0: performance.now(), id: e.pointerId, moved: false };
-      g.setPointerCapture(e.pointerId);
-      g.classList.add("is-dragging");
+      // bring to front first: moving the element after capturing the pointer would drop the capture
       front(p); setActive(p);
+      try { g.setPointerCapture(e.pointerId); } catch (err) {}
+      g.classList.add("is-dragging");
       g.focus({ preventScroll: true });
       if (opts.onStart) opts.onStart(api, p);
     });
-    layer.addEventListener("pointermove", function (e) {
+    window.addEventListener("pointermove", function (e) {
       if (!drag || e.pointerId !== drag.id) return;
       var pt = PG.svgPoint(svg, e);
       drag.d = { x: pt.x - drag.x0, y: pt.y - drag.y0 };
@@ -134,14 +144,14 @@
       p.g.classList.remove("is-dragging");
       if (!drag.moved) { apply(p); turn(p, 1); }
       else {
-        var f = L.fromXY(drag.d.x, drag.d.y, s), n = L.nearestPoint(f[0], f[1]);
-        p.st.t = [p.st.t[0] + n[0], p.st.t[1] + n[1]];
+        var f = L.fromXY(drag.d.x, drag.d.y, s);
+        p.st.t = snap(p.st.t[0] + f[0], p.st.t[1] + f[1]);
         keepInside(p); apply(p); changed("move", p);
       }
       drag = null;
     }
-    layer.addEventListener("pointerup", end);
-    layer.addEventListener("pointercancel", end);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
     layer.addEventListener("focusin", function (e) {
       var g = e.target.closest(".tg-piece"); if (g) setActive(byId[g.dataset.id]);
     });
@@ -149,11 +159,11 @@
     layer.addEventListener("keydown", function (e) {
       var g = e.target.closest(".tg-piece");
       if (!g) return;
-      var p = byId[g.dataset.id], t = p.st.t;
-      if (e.key === "ArrowLeft") p.st.t = [t[0] - 1, t[1]];
-      else if (e.key === "ArrowRight") p.st.t = [t[0] + 1, t[1]];
-      else if (e.key === "ArrowUp") { p.st.t = (p.up++ % 2) ? [t[0] - 1, t[1] + 1] : [t[0], t[1] + 1]; }
-      else if (e.key === "ArrowDown") { p.st.t = (p.up++ % 2) ? [t[0] + 1, t[1] - 1] : [t[0], t[1] - 1]; }
+      var p = byId[g.dataset.id], t = p.st.t, k = e.shiftKey ? 1 / fine : 1; // Shift = fine steps
+      if (e.key === "ArrowLeft") p.st.t = [t[0] - k, t[1]];
+      else if (e.key === "ArrowRight") p.st.t = [t[0] + k, t[1]];
+      else if (e.key === "ArrowUp") { p.st.t = (p.up++ % 2) ? [t[0] - k, t[1] + k] : [t[0], t[1] + k]; }
+      else if (e.key === "ArrowDown") { p.st.t = (p.up++ % 2) ? [t[0] + k, t[1] - k] : [t[0], t[1] - k]; }
       else if (e.key === "r" || e.key === "R" || e.key === "Enter" || e.key === " ") { e.preventDefault(); turn(p, e.shiftKey ? -1 : 1); PG.announce(p.def.name + " turned."); return; }
       else if (e.key === "f" || e.key === "F") { e.preventDefault(); flip(p); PG.announce(p.def.name + " flipped."); return; }
       else return;

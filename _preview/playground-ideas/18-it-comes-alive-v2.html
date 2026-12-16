@@ -137,7 +137,7 @@
 
   /* ---------- a gentle guess, from how much the arrangement overlaps known outlines ---------- */
   function guess() {
-    const mine = Object.keys(tg.cellKeys().keys).map(k => k.split("|").map(v => v.split(",").map(Number)));
+    const mine = Object.keys(tg.cellKeys().keys).map(k => k.split("|").map(v => v.split(",").map(n => Math.round(+n))));
     const set = new Set(mine.map(L.key)), mc = L.centroid(mine);
     // still mostly the Δ? then it's too early to guess
     if (L.PIECES.flatMap(p => p.cells).filter(c => set.has(L.key(c))).length >= 12) return "";

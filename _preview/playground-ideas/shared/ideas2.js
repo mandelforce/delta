@@ -71,5 +71,17 @@ window.IDEAS = (window.IDEAS || []).concat([
     effortWhy: "Built on the existing tangram engine. Each piece moves in its own coordinates, so wings flap correctly even when a piece is turned or flipped. 15 behaviours and about 150 words; adding words is one line each.",
     risks: "Animated shapes beside the headline: keep it, but only after the visitor acts, and stop it as soon as they touch a piece. Which piece counts as a “wing” or a “sail” is a simple guess from position, so odd builds give odd but charming results. The word list is English only so far (Dutch and German could be added). Rude words are quietly turned away.",
     keys: "Tab to a piece, arrow keys move it, R turns it, F flips it; then type a name or Tab to a suggestion."
+  },
+  {
+    slug: "19-it-comes-alive-quiet", name: "It comes alive, quiet", family: "Round 3 · Your pick, developed",
+    tagline: "Almost no text: just play, one box that asks “What is it?”, and the effect.",
+    status: "Full", effort: "M", theme: "Meaning-making, agency, play",
+    first5: "They see the Δ with its top piece slightly lifted, leaving a gap that invites a pull; it nudges once. They pull pieces around. A single box appears: “What is it?”. They type “bird”, press Enter, and the wings flap, with their word signed underneath: “bird” — you.",
+    meaning: "Nothing explains anything: the visitor plays, says what it is, and the world accepts it. The meaning-making is felt rather than told, and the headline next to it (“Interactive experiences that create meaning.”) does the explaining.",
+    mobile: "One large text box with a → button. The phone keyboard opens only when they tap the box.",
+    motion: "No nudge at the start (the gap alone invites), and still details instead of movement after naming.",
+    effortWhy: "Same engine and behaviours as v2, with less interface.",
+    risks: "Typing is the only way to name, so visitors who don’t want to type just play, which is fine. Unknown words still get a gentle response (the shape breathes). Screen readers get full sentences that sighted visitors don’t see.",
+    keys: "Tab to a piece, arrow keys move it (Shift for small steps), R turns it, F flips it; then Tab to the box, type, press Enter."
   }
 ]);
