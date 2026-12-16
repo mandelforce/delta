@@ -320,6 +320,22 @@
     window.addEventListener("resize", sizeHandles);
   })();
 
+  /* ---- Project photos with a hidden twist (Life Down the Well) */
+  document.querySelectorAll("[data-twist]").forEach(function (box) {
+    var btn = box.querySelector(".twist-btn");
+    var before = box.querySelector(".twist-before");
+    var after = box.querySelector(".twist-after");
+    if (!btn || !before || !after) return;
+    btn.addEventListener("click", function () {
+      var on = !box.classList.contains("is-revealed");
+      box.classList.toggle("is-revealed", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.textContent = on ? "Back to the start" : "Reveal the twist";
+      before.setAttribute("aria-hidden", on ? "true" : "false");
+      after.setAttribute("aria-hidden", on ? "false" : "true");
+    });
+  });
+
   /* ---- Current year in footer */
   var year = document.querySelector("[data-year]");
   if (year) year.textContent = new Date().getFullYear();

@@ -247,8 +247,28 @@
 
         <div class="projects">
 
-          <!-- Project 1: EduCoach (featured) -->
-          <article class="project project-featured reveal" id="p-educoach">
+          <!-- Project 0: Life Down the Well (featured). The photo swaps to the twist when the button is pressed (js/main.js). -->
+          <article class="project project-featured reveal" id="p-well">
+            <div class="project-visual v-photo twist" data-twist>
+              <img class="twist-before" src="assets/img/projects/life-down-the-well-reach.webp" width="1030" height="1030" loading="lazy"
+                   alt="Christian Roth, wearing a mixed-reality headset, reaches towards a virtual stone well standing in an ordinary room.">
+              <img class="twist-after" src="assets/img/projects/life-down-the-well-twist.webp" width="1100" height="1100" loading="lazy" aria-hidden="true"
+                   alt="The twist: a second, giant well hangs above Christian, and a huge figure looks down at him while he ducks.">
+              <button class="twist-btn" type="button" aria-pressed="false">Reveal the twist</button>
+            </div>
+            <div class="project-body">
+              <ul class="tags" aria-label="Categories"><li>Mixed Reality</li><li>Narrative Design</li><li>Perspective Shift</li></ul>
+              <h3>Life Down the Well <span class="subtitle">A Mixed-Reality Perspective Shift</span></h3>
+              <p>A virtual well appears in your own room. Inside lives a tiny world, and its people look up to you. How will you react? The experience plays with perspective, embodiment and a surprising shift of frame.</p>
+              <div class="contribution">
+                <h4>Credits</h4>
+                <p>Created by Christian Roth and Yannick Mul, as part of Christian's postdoc research at HKU University of the Arts Utrecht.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 1: EduCoach -->
+          <article class="project reveal" id="p-educoach">
             <div class="project-visual v-educoach" aria-hidden="true">
               <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
                 <rect width="400" height="250" fill="#EEEBE6"/>
@@ -370,37 +390,8 @@
             </div>
           </article>
 
-          <!-- Project 5: VirtueS -->
-          <article class="project reveal" id="p-virtues">
-            <div class="project-visual v-virtues" aria-hidden="true">
-              <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
-                <rect width="400" height="250" fill="#EEEBE6"/>
-                <g fill="none" stroke="#171717" stroke-opacity=".1">
-                  <path d="M0 50H400M0 100H400M0 150H400M0 200H400M50 0V250M100 0V250M150 0V250M200 0V250M250 0V250M300 0V250M350 0V250"/>
-                </g>
-                <g class="blocks">
-                  <rect x="175" y="50" width="25" height="25" fill="#BE1E2D"/>
-                  <rect x="150" y="100" width="25" height="25" fill="#BE1E2D"/><rect x="200" y="100" width="25" height="25" fill="#9E1015"/>
-                  <rect x="125" y="150" width="25" height="25" fill="#9E1015"/><rect x="175" y="125" width="25" height="25" fill="#171717"/><rect x="225" y="150" width="25" height="25" fill="#BE1E2D"/>
-                  <rect x="100" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="125" y="175" width="25" height="25" fill="#7A0E0E"/><rect x="150" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="175" y="175" width="25" height="25" fill="#9E1015"/><rect x="200" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="225" y="175" width="25" height="25" fill="#7A0E0E"/><rect x="250" y="175" width="25" height="25" fill="#BE1E2D"/>
-                  <rect x="300" y="75" width="25" height="25" fill="#C9CBCD"/><rect x="325" y="100" width="25" height="25" fill="#C9CBCD"/><rect x="50" y="100" width="25" height="25" fill="#C9CBCD"/>
-                </g>
-              </svg>
-            </div>
-            <div class="project-body">
-              <ul class="tags" aria-label="Categories"><li>Research</li><li>Digital Society</li><li>Responsible Technology</li></ul>
-              <h3>VirtueS <span class="subtitle">Children's Creativity in Virtual Worlds</span></h3>
-              <p>As part of the European Commission Joint Research Centre's VirtueS project on virtual worlds and society, DELTA researched how children use Roblox as a space for creativity and expression. The research investigates children's experiences in virtual worlds and contributes insights and recommendations relevant to responsible digital environments and European policy.</p>
-              <div class="contribution">
-                <h4>DELTA's contribution</h4>
-                <p>Research, analysis and recommendations on children's creativity on Roblox, within the broader VirtueS project.</p>
-              </div>
-              <a class="project-link" href="https://joint-research-centre.ec.europa.eu/scientific-activities/jrc-centre-advanced-studies/virtues-virtual-worlds-and-society-project_en" target="_blank" rel="noopener">VirtueS at the EU Joint Research Centre<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
-
-          <!-- Project 6: Monozukuri (featured) -->
-          <article class="project project-featured reveal" id="p-monozukuri">
+          <!-- Project 5: Monozukuri -->
+          <article class="project reveal" id="p-monozukuri">
             <div class="project-visual v-monozukuri" aria-hidden="true">
               <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
                 <rect width="400" height="250" fill="#171717"/>
@@ -426,6 +417,35 @@
                 <p>Invented the Monozukuri concept and created several of the creative exercises.</p>
               </div>
               <a class="project-link" href="http://monozukuri-book.com/en/introduction/" target="_blank" rel="noopener">The Monozukuri booklet<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <!-- Project 6: VirtueS -->
+          <article class="project reveal" id="p-virtues">
+            <div class="project-visual v-virtues" aria-hidden="true">
+              <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
+                <rect width="400" height="250" fill="#EEEBE6"/>
+                <g fill="none" stroke="#171717" stroke-opacity=".1">
+                  <path d="M0 50H400M0 100H400M0 150H400M0 200H400M50 0V250M100 0V250M150 0V250M200 0V250M250 0V250M300 0V250M350 0V250"/>
+                </g>
+                <g class="blocks">
+                  <rect x="175" y="50" width="25" height="25" fill="#BE1E2D"/>
+                  <rect x="150" y="100" width="25" height="25" fill="#BE1E2D"/><rect x="200" y="100" width="25" height="25" fill="#9E1015"/>
+                  <rect x="125" y="150" width="25" height="25" fill="#9E1015"/><rect x="175" y="125" width="25" height="25" fill="#171717"/><rect x="225" y="150" width="25" height="25" fill="#BE1E2D"/>
+                  <rect x="100" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="125" y="175" width="25" height="25" fill="#7A0E0E"/><rect x="150" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="175" y="175" width="25" height="25" fill="#9E1015"/><rect x="200" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="225" y="175" width="25" height="25" fill="#7A0E0E"/><rect x="250" y="175" width="25" height="25" fill="#BE1E2D"/>
+                  <rect x="300" y="75" width="25" height="25" fill="#C9CBCD"/><rect x="325" y="100" width="25" height="25" fill="#C9CBCD"/><rect x="50" y="100" width="25" height="25" fill="#C9CBCD"/>
+                </g>
+              </svg>
+            </div>
+            <div class="project-body">
+              <ul class="tags" aria-label="Categories"><li>Research</li><li>Digital Society</li><li>Responsible Technology</li></ul>
+              <h3>VirtueS <span class="subtitle">Children's Creativity in Virtual Worlds</span></h3>
+              <p>As part of the European Commission Joint Research Centre's VirtueS project on virtual worlds and society, DELTA researched how children use Roblox as a space for creativity and expression. The research investigates children's experiences in virtual worlds and contributes insights and recommendations relevant to responsible digital environments and European policy.</p>
+              <div class="contribution">
+                <h4>DELTA's contribution</h4>
+                <p>Research, analysis and recommendations on children's creativity on Roblox, within the broader VirtueS project.</p>
+              </div>
+              <a class="project-link" href="https://joint-research-centre.ec.europa.eu/scientific-activities/jrc-centre-advanced-studies/virtues-virtual-worlds-and-society-project_en" target="_blank" rel="noopener">VirtueS at the EU Joint Research Centre<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
             </div>
           </article>
 
