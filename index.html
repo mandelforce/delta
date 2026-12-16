@@ -117,64 +117,32 @@
 
         </div>
 
-        <!-- Δ playground: an interactive composition in the style of the logo.
-             The shapes are drawn by js/main.js from the points listed in data-points;
-             the static markup below is what visitors without JavaScript see. -->
+        <!-- Δ playground, "It comes alive": seven pieces of a Δ. Visitors pull them apart,
+             build something, say what it is, and the shape behaves like it (js/playground.js).
+             Visitors without JavaScript see the still Δ below. Mockups: _preview/playground-ideas/. -->
         <div class="hero-visual playground" id="playground">
-          <svg class="hero-delta" viewBox="0 0 640 700" role="group" aria-labelledby="pg-title pg-desc">
+          <svg class="pg-svg" id="pg-svg" viewBox="0 0 520 500" role="group" aria-labelledby="pg-title pg-desc">
             <title id="pg-title">Δ playground</title>
-            <desc id="pg-desc">A red delta crossed by a grey prism, in the style of the DELTA logo. Drag the black points, or select one and use the arrow keys, to change the shapes.</desc>
+            <desc id="pg-desc">A delta made of seven pieces. Drag a piece to move it, tap it to turn it, or select it and use the arrow keys. Then say what you made.</desc>
             <defs>
-              <linearGradient id="pg-red" x1="0" y1="0" x2=".35" y2="1">
-                <stop offset="0" stop-color="#A3100F"/>
-                <stop offset="1" stop-color="#BE1E2D"/>
-              </linearGradient>
-              <linearGradient id="pg-warm" x1="0" y1="0" x2=".2" y2="1">
-                <stop offset="0" stop-color="#DA6D40"/>
-                <stop offset=".55" stop-color="#CC3A33"/>
-                <stop offset="1" stop-color="#D8344F"/>
-              </linearGradient>
-              <linearGradient id="pg-grad-dark" x1="0" y1="0" x2=".3" y2="1">
-                <stop offset="0" stop-color="#BCBEC0"/>
-                <stop offset="1" stop-color="#E6E7E8"/>
-              </linearGradient>
-              <linearGradient id="pg-grad-light" x1="1" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#FFFFFF" stop-opacity=".95"/>
-                <stop offset="1" stop-color="#E3E4E5" stop-opacity=".9"/>
-              </linearGradient>
-              <linearGradient id="pg-grad-base" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#FFFFFF"/>
-                <stop offset="1" stop-color="#D1D3D4"/>
-              </linearGradient>
-              <path id="pg-lambda" d="M262 110 L318 110 L430 590 L359 590 L290 250 L221 590 L150 590 Z"/>
-              <clipPath id="pg-clip-lambda"><use href="#pg-lambda"/></clipPath>
-              <clipPath id="pg-clip-light"><path id="pg-clip-light-path" d="M560 24 L24 575 L408 575 Z"/></clipPath>
-              <clipPath id="pg-clip-base"><path id="pg-clip-base-path" d="M24 575 L408 575 L610 680 Z"/></clipPath>
+              <radialGradient id="pg-warm"><stop offset="0" stop-color="#DA6D40" stop-opacity=".55"/><stop offset="1" stop-color="#DA6D40" stop-opacity="0"/></radialGradient>
             </defs>
-
-            <line class="pg-ground" x1="0" y1="590.5" x2="640" y2="590.5"/>
-            <path class="pg-ghost" id="pg-ghost" d="M560 24 L24 575 L610 680 Z"/>
-
-            <!-- prism, back faces -->
-            <path id="pg-face-dark" fill="url(#pg-grad-dark)" d="M560 24 L408 575 L610 680 Z"/>
-            <path id="pg-face-light" fill="url(#pg-grad-light)" d="M560 24 L24 575 L408 575 Z"/>
-            <path id="pg-face-base" fill="url(#pg-grad-base)" opacity=".9" d="M24 575 L408 575 L610 680 Z"/>
-
-            <!-- the red Λ with a darker facet, like the letters of the logo -->
-            <use href="#pg-lambda" fill="url(#pg-red)"/>
-            <path class="pg-facet" clip-path="url(#pg-clip-lambda)" d="M150 110 L268 110 L360 600 L150 600 Z"/>
-
-            <!-- where the prism's light face crosses the Λ, the red turns warm -->
-            <g clip-path="url(#pg-clip-light)"><use href="#pg-lambda" fill="url(#pg-warm)"/></g>
-            <g clip-path="url(#pg-clip-base)"><use href="#pg-lambda" fill="#EE9A8B"/></g>
-
-            <g class="pg-handles"></g>
+            <g id="pg-behind"></g>
+            <path class="tg-ghost" id="pg-ghost"/>
+            <g id="pg-alive"><g id="pg-layer"><g class="pg-static"><path fill="#BE1E2D" d="M188.0 250.3 L260.0 250.3 L332.0 250.3 L296.0 187.9 L260.0 125.6 L224.0 187.9 Z"/><path fill="#9E1015" d="M152.0 312.6 L224.0 312.6 L296.0 312.6 L260.0 250.3 L188.0 250.3 Z"/><path fill="#C9CBCD" d="M332.0 250.3 L260.0 250.3 L296.0 312.6 L368.0 312.6 Z"/><path fill="#7A0E0E" d="M116.0 375.0 L188.0 375.0 L260.0 375.0 L224.0 312.6 L152.0 312.6 Z"/><path fill="#DCDDDE" d="M296.0 312.6 L224.0 312.6 L260.0 375.0 L332.0 375.0 Z"/><path fill="#DA6D40" d="M332.0 375.0 L368.0 312.6 L296.0 312.6 Z"/><path fill="#EE9A8B" d="M332.0 375.0 L404.0 375.0 L368.0 312.6 Z"/></g></g></g>
+            <g id="pg-front"></g>
           </svg>
-
           <div class="pg-bar">
-            <p class="pg-readout" aria-live="polite"><span class="pg-value" id="pg-value"></span></p>
-            <p class="pg-hint" id="pg-hint">Drag the points <span aria-hidden="true">↗</span></p>
-            <button class="pg-reset" type="button" id="pg-reset" hidden>Reset <span aria-hidden="true">↺</span></button>
+            <p class="visually-hidden" id="pg-cap" aria-live="polite"></p>
+            <p class="visually-hidden" id="pg-sub" hidden></p>
+            <div id="pg-sugg" hidden></div>
+            <button type="button" id="pg-flip" hidden tabindex="-1" aria-hidden="true"></button>
+            <form class="pg-ask" id="pg-form" hidden>
+              <label class="visually-hidden" for="pg-name">What is it?</label>
+              <input id="pg-name" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="What is it?">
+              <button class="pg-btn" type="submit" aria-label="That’s it">→</button>
+              <button class="pg-btn" type="button" id="pg-reset" hidden>Reset <span aria-hidden="true">↺</span></button>
+            </form>
           </div>
         </div>
 
@@ -566,5 +534,6 @@
   </footer>
 
   <script src="js/main.js" defer></script>
+  <script src="js/playground.js" defer></script>
 </body>
 </html>

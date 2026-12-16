@@ -416,75 +416,68 @@ a:hover { color: var(--red); }
 .hero-visual { position: relative; }
 .hero-delta { width: 100%; height: auto; overflow: visible; }
 
-/* Δ playground */
-.pg-ground { stroke: var(--ink); stroke-opacity: .16; }
-.pg-ghost {
-  fill: none;
-  stroke: var(--ink);
-  stroke-opacity: 0;
-  stroke-width: 1;
-  stroke-dasharray: 4 6;
-  vector-effect: non-scaling-stroke;
-  transition: stroke-opacity .4s;
-}
-.playground.is-changed .pg-ghost { stroke-opacity: .28; }
-.pg-facet { fill: #7A0E0E; opacity: .42; }
-
-.pg-handle { cursor: grab; outline: none; touch-action: none; }
-.pg-handle .hit { fill: transparent; }
-.pg-handle .dot { fill: var(--ink); stroke: var(--paper); transition: fill .2s; }
-.pg-handle .ring { fill: none; stroke: var(--red); opacity: 0; transition: opacity .2s; }
-.pg-handle:hover .dot,
-.pg-handle.is-dragging .dot { fill: var(--red); }
-.pg-handle:focus-visible .ring,
-.pg-handle.is-dragging .ring { opacity: 1; }
-.pg-handle.is-dragging { cursor: grabbing; }
-.playground:not(.is-touched) .pg-handle .pulse {
-  fill: var(--red);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pg-pulse 2.4s var(--ease) infinite;
-}
-.pg-handle:nth-child(2) .pulse { animation-delay: .3s; }
-.pg-handle:nth-child(3) .pulse { animation-delay: .6s; }
-.pg-handle:nth-child(4) .pulse { animation-delay: .9s; }
-.pg-handle:nth-child(5) .pulse { animation-delay: 1.2s; }
-.playground.is-touched .pg-handle .pulse { display: none; }
-@keyframes pg-pulse {
-  0% { opacity: .45; transform: scale(.4); }
-  70%, 100% { opacity: 0; transform: scale(1.6); }
-}
-body.pg-dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
-
-.pg-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  min-height: 2.4rem;
-  margin-top: .25rem;
-  font-size: .85rem;
-  color: var(--muted);
-}
-.pg-bar p { margin: 0; }
-.pg-readout { min-width: 0; }
-.pg-value { font-weight: 700; color: var(--red); }
-.pg-hint { font-weight: 600; letter-spacing: .02em; transition: opacity .4s; }
-.playground.is-touched .pg-hint { opacity: 0; }
-.pg-reset {
-  padding: .35rem .8rem;
+/* Δ playground: "It comes alive" (js/playground.js) */
+.playground .pg-svg { display: block; width: 100%; height: auto; overflow: visible; user-select: none; -webkit-user-select: none; }
+.playground .tg-piece { cursor: grab; touch-action: none; outline: none; }
+.playground .tg-ready .tg-piece { transition: transform .5s var(--ease); }
+.playground .tg-piece.is-dragging { transition: none !important; cursor: grabbing; }
+.playground .tg-piece path,
+.playground .pg-static path { stroke: var(--paper); stroke-width: 2.5; stroke-linejoin: round; transition: stroke .2s; }
+.playground .tg-piece:hover path { stroke: rgba(23, 23, 23, .45); }
+.playground .tg-piece:focus-visible path { stroke: var(--ink); stroke-width: 3.5; }
+.playground .tg-ghost { fill: none; stroke: var(--ink); stroke-opacity: 0; stroke-width: 1.2; stroke-dasharray: 4 6; transition: stroke-opacity .4s; }
+.playground.is-changed .tg-ghost { stroke-opacity: .3; }
+/* details drawn around the shape once it is named */
+.playground .cue { fill: none; stroke: var(--ink); stroke-opacity: .35; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.playground .cue-ink { fill: var(--ink); fill-opacity: .45; }
+.playground .cue-text { font: 800 22px var(--font-display); fill: var(--ink); fill-opacity: .45; }
+.playground .glow { fill: url(#pg-warm); }
+.playground .sun { fill: #DA6D40; }
+.playground .ray { stroke: #DA6D40; stroke-width: 3; stroke-linecap: round; }
+.playground .cloud { fill: #fff; stroke: #DCDDDE; stroke-width: 2; }
+.playground .ground { stroke: #8FA77A; stroke-width: 2.5; stroke-linecap: round; }
+.playground .tuft { fill: none; stroke: #8FA77A; stroke-width: 2; stroke-linecap: round; }
+.playground .smoke { fill: var(--prism); opacity: .6; }
+.playground .tongue { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.playground .soil { stroke: #8A6F5A; stroke-width: 3; stroke-linecap: round; opacity: .6; }
+.playground .crumb { fill: #8A6F5A; opacity: .45; }
+.playground .stem { fill: none; stroke: #7E9C6A; stroke-width: 4; stroke-linecap: round; }
+.playground .leaf { fill: #8FA77A; }
+.playground .pollen { fill: #F2B544; stroke: var(--paper); stroke-width: 2; }
+.playground .label-word { font: 800 34px var(--font-display); font-stretch: 80%; fill: var(--ink); }
+/* the one question: "What is it?" */
+.pg-bar { min-height: 3rem; margin-top: .35rem; }
+.pg-ask { display: flex; gap: .4rem; }
+.pg-ask[hidden], .playground [hidden] { display: none; }
+.pg-ask input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  padding: .35rem .7rem;
+  font: 700 1.05rem var(--font-body);
+  color: var(--ink);
+  background: #fff;
   border: 1px solid var(--line);
-  background: transparent;
+  border-bottom: 2px solid var(--ink);
+  border-radius: 0;
+}
+.pg-ask input:focus { outline: none; border-bottom-color: var(--red); }
+.pg-btn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: .3rem .8rem;
   font: inherit;
   font-weight: 700;
   color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 0;
   cursor: pointer;
   white-space: nowrap;
+  transition: border-color .2s, color .2s;
 }
-.pg-reset:hover { border-color: var(--red); color: var(--red); }
+.pg-btn:hover { border-color: var(--red); color: var(--red); }
 .no-js-hide { display: none; }
-html:not(.js) .pg-bar { display: none; }
 
 
 /* 7a. Approach: manifesto, three perspectives, the meaning of Δ ------- */
@@ -1048,7 +1041,6 @@ html:not(.js) .twist-btn { display: none; }
   .projects { grid-template-columns: 1fr; }
 
   .hero-visual { width: 78%; }
-  .pg-bar { font-size: .78rem; }
   .hero-actions .btn { flex: 1 1 auto; justify-content: center; }
 
   .manifesto figcaption { margin-left: 0; }

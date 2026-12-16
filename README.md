@@ -13,6 +13,7 @@ favicon.ico         Δ icon at the site root (some browsers and Google ask for t
 .github/workflows/  automatic upload to all-inkl
 css/style.css       all styling (colours and fonts are set at the top)
 js/main.js          menu, scroll effects, small animations
+js/playground.js    the Δ playground in the hero ("It comes alive")
 assets/fonts/       Archivo + Manrope, hosted here (no Google Fonts)
 assets/img/         logo, favicons, social sharing image
 ```
