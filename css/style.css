@@ -793,8 +793,6 @@ html:not(.js) .twist-btn { display: none; }
 }
 .project-link:hover { color: var(--maroon); text-decoration-color: currentColor; }
 
-/* Small, slow animations inside project visuals */
-.v-pep .pointer { animation: bob 4s ease-in-out infinite alternate; }
 
 /* 7e. Talks --------------------------------------------------------------- */
 .talks { background: var(--stone); }
@@ -965,7 +963,6 @@ html:not(.js) .twist-btn { display: none; }
 .footer-delta { font-size: 1.4rem; color: var(--red); line-height: 1; }
 
 /* 9. Motion --------------------------------------------------------------- */
-@keyframes bob { from { transform: translateY(0); } to { transform: translateY(-8px); } }
 
 
 /* Only hide content for the reveal effect when JavaScript is running */
