@@ -1,6 +1,6 @@
 # DELTA Innovative Learning — website
 
-The website of DELTA Innovative Learning, planned for **https://delta-learning.eu**.
+The website of DELTA Innovative Learning, planned for **http://delta-learning.eu**.
 
 It's a plain static site made of HTML, CSS and a little JavaScript. There is no build step and nothing to install: what's in this repository is exactly what visitors get.
 
@@ -36,25 +36,31 @@ The site is hosted on the all-inkl web space for delta-learning.eu. A GitHub wor
 
 ### One-time setup
 
-1. **HTTPS first.** In KAS (all-inkl's control panel), open the domain settings for `delta-learning.eu` and switch on the free **Let's Encrypt** certificate, including `www`. Do this before the first upload: the site's `.htaccess` sends every visitor to `https://`.
-2. **A clean folder for the site.** Create a new folder, for example `/delta-website/`, using KAS's file manager or an FTP program. Then, in the domain settings for `delta-learning.eu`, change the domain's target folder to it. Any old files, such as the previous WordPress installation, stay untouched in their old folder.
-3. **A dedicated FTP user.** In KAS → **FTP**, create an additional FTP user whose folder is the one from step 2. The workflow can then only ever write there. Note the server name (looks like `w01b84e4.kasserver.com`), the user name and the password.
-4. **Store the FTP details on GitHub.** In the repository, go to **Settings → Secrets and variables → Actions → New repository secret** and add three secrets:
+1. **Clean folder.** The domain uses the folder of the former WordPress site. Delete the old WordPress files there (`wp-admin/`, `wp-content/`, `wp-includes/`, all `wp-*.php` files, `index.php`, `xmlrpc.php`, `license.txt`), or simply empty the folder. The upload never removes files it didn't put there itself. You can also delete the WordPress database in KAS under **Databases**.
+2. **A dedicated FTP user.** In KAS → **FTP**, create an additional FTP user whose folder is the domain's folder. The workflow can then only ever write there. Note the server name (looks like `w01b84e4.kasserver.com`), the login name and the password.
+3. **Store the FTP details on GitHub.** In the repository, go to **Settings → Secrets and variables → Actions → New repository secret** and add three secrets:
 
    | Name | Value |
    |---|---|
    | `FTP_SERVER` | the server name, e.g. `w01b84e4.kasserver.com` |
-   | `FTP_USERNAME` | the FTP user from step 3 |
+   | `FTP_USERNAME` | the FTP login name from step 2 |
    | `FTP_PASSWORD` | its password |
 
-   Secrets are encrypted and never shown again, not even to people with access to the repository. If you use your main FTP account instead of a dedicated user, also add a **variable** (Variables tab) `FTP_SERVER_DIR` with the folder path, ending in `/`, for example `delta-website/`.
-5. **First upload.** Go to **Actions → Deploy to all-inkl → Run workflow**. When it finishes with a green tick, the site is live at https://delta-learning.eu.
-6. **Privacy.** In KAS, conclude all-inkl's data processing agreement (*Auftragsverarbeitungsvertrag*), which the privacy statement relies on.
-7. **Switch off GitHub Pages** under **Settings → Pages**, so the site exists only at your own domain.
+   Secrets are encrypted and never shown again, not even to people with access to the repository. If you use your main FTP account instead of a dedicated user, also add a **variable** (Variables tab) `FTP_SERVER_DIR` with the folder path, ending in `/`. If the upload fails with an encryption (TLS) error, add a variable `FTP_PROTOCOL` with the value `ftp`.
+4. **First upload.** Go to **Actions → Deploy to all-inkl → Run workflow**. When it finishes with a green tick, the site is live at http://delta-learning.eu.
+5. **Privacy.** In KAS, conclude all-inkl's data processing agreement (*Auftragsverarbeitungsvertrag*), which the privacy statement relies on.
+6. **Switch off GitHub Pages** under **Settings → Pages**, so the site exists only at your own domain.
+
+### HTTPS
+
+The current all-inkl plan doesn't include SSL, so the site is served over plain `http://`. If you upgrade the plan later:
+1. Switch on Let's Encrypt in KAS: **Domain** → edit icon next to the domain → edit icon next to **SSL protection** → **Let's Encrypt** tab → accept the disclaimer → **Get a Let's Encrypt certificate and install it now**.
+2. When https://delta-learning.eu works, follow the instructions at the top of the rewrite section in `.htaccess` to redirect everyone to `https://`.
+3. Replace `http://delta-learning.eu` with `https://delta-learning.eu` in `index.html` and `privacy.html`.
 
 ### What is uploaded
 
-Everything except repository files (`.git`, `.github`, `README.md`, `.nojekyll`), the `_preview` screenshots and the full-size originals in `assets/img/source/`. `.htaccess` sets HTTPS and `www` redirects, the 404 page, caching and a few security headers.
+Everything except repository files (`.git`, `.github`, `README.md`, `.nojekyll`), the `_preview` screenshots and the full-size originals in `assets/img/source/`. `.htaccess` sets the `www` redirect, the 404 page, caching and a few security headers.
 
 ### Using other web hosting instead
 

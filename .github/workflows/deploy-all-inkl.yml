@@ -5,8 +5,11 @@
 #     FTP_SERVER     the FTP host, e.g. w01b84e4.kasserver.com
 #     FTP_USERNAME   the FTP user (ideally one limited to the website folder)
 #     FTP_PASSWORD   that user's password
-#   Optional variable (Variables tab): FTP_SERVER_DIR, the target folder,
-#   ending in "/". Leave it unset if the FTP user's home is the website folder.
+#   Optional variables (Variables tab):
+#     FTP_SERVER_DIR  the target folder, ending in "/". Leave it unset if the
+#                     FTP user's home is the website folder.
+#     FTP_PROTOCOL    "ftps" (encrypted, the default) or "ftp". Only set it to
+#                     "ftp" if the encrypted connection doesn't work.
 #
 # Only changed files are uploaded. Files the workflow uploaded earlier and
 # that were removed from the repository are deleted from the server; other
@@ -55,7 +58,7 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
+          protocol: ${{ vars.FTP_PROTOCOL || 'ftps' }}
           server-dir: ${{ vars.FTP_SERVER_DIR || './' }}
           exclude: |
             **/.git*
