@@ -685,6 +685,28 @@ html:not(.js) .pg-bar { display: none; }
   margin-bottom: 1.6rem;
 }
 .project-featured .project-visual { margin-bottom: 0; }
+/* Photo cards: square, and a "reveal the twist" swap */
+.project-visual.v-photo { aspect-ratio: 1 / 1; }
+.twist img { position: absolute; inset: 0; }
+.twist .twist-after { opacity: 0; transition: opacity .6s var(--ease), transform .9s var(--ease); }
+.twist.is-revealed .twist-after { opacity: 1; }
+.twist-btn {
+  position: absolute;
+  left: 1rem; bottom: 1rem;
+  z-index: 1;
+  padding: .6rem 1rem;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.twist-btn:hover, .twist-btn:focus-visible { background: var(--red); }
+html:not(.js) .twist-btn { display: none; }
+@media (prefers-reduced-motion: reduce) { .twist .twist-after { transition: none; } }
+
 .project-visual svg, .project-visual img {
   width: 100%; height: 100%;
   object-fit: cover;
@@ -759,6 +781,8 @@ html:not(.js) .pg-bar { display: none; }
   clip-path: polygon(50% 0, 100% 100%, 0 100%);
 }
 
+.project-links { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
+.project-links .project-link { margin-top: 0; }
 .project-link {
   align-self: flex-start;
   margin-top: auto;

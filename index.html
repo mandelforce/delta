@@ -247,38 +247,42 @@
 
         <div class="projects">
 
-          <!-- Project 1: EduCoach (featured) -->
-          <article class="project project-featured reveal" id="p-educoach">
-            <div class="project-visual v-educoach" aria-hidden="true">
-              <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
-                <rect width="400" height="250" fill="#EEEBE6"/>
-                <g fill="none" stroke="#171717" stroke-opacity=".35" stroke-dasharray="4 5">
-                  <path d="M70 210 V170 H150 V130 H230 V90 H310 V50"/>
-                </g>
-                <g fill="#171717">
-                  <rect x="70" y="170" width="80" height="40" opacity=".9"/>
-                  <rect x="150" y="130" width="80" height="80" opacity=".75"/>
-                  <rect x="230" y="90" width="80" height="120" opacity=".6"/>
-                </g>
-                <path d="M270 52 L290 86 L250 86 Z" fill="#BE1E2D"/>
-                <g class="ido">
-                  <circle cx="340" cy="120" r="13" fill="#BE1E2D"/>
-                  <circle cx="336" cy="117" r="2" fill="#F8F7F4"/><circle cx="344" cy="117" r="2" fill="#F8F7F4"/>
-                  <path d="M327 108 Q300 85 290 78" fill="none" stroke="#BE1E2D" stroke-width="1.5" stroke-dasharray="3 4"/>
-                </g>
-                <line x1="40" y1="210" x2="360" y2="210" stroke="#171717"/>
-              </svg>
+          <!-- Project 0: Life Down the Well (featured). The photo swaps to the twist when the button is pressed (js/main.js). -->
+          <article class="project project-featured reveal" id="p-well">
+            <div class="project-visual v-photo twist" data-twist>
+              <img class="twist-before" src="assets/img/projects/life-down-the-well-reach.webp" width="1030" height="1030" loading="lazy"
+                   alt="Christian Roth, wearing a mixed-reality headset, reaches towards a virtual stone well standing in an ordinary room.">
+              <img class="twist-after" src="assets/img/projects/life-down-the-well-twist.webp" width="1100" height="1100" loading="lazy" aria-hidden="true"
+                   alt="The twist: a second, giant well hangs above Christian, and a huge figure looks down at him while he ducks.">
+              <button class="twist-btn" type="button" aria-pressed="false">Reveal the twist</button>
             </div>
             <div class="project-body">
-              <ul class="tags" aria-label="Categories"><li>Ideation</li><li>Character Design</li><li>Learning Design</li></ul>
-              <h3>EduCoach <span class="subtitle">Personalised Learning with IDo</span></h3>
-              <p>An intuitive learning environment designed to support students with learning difficulties in developing self-organised learning strategies. Alongside tools such as learning planners and study cards, the platform features IDo, a virtual support character offering personalised guidance and scaffolding.</p>
+              <ul class="tags" aria-label="Categories"><li>Mixed Reality</li><li>Narrative Design</li><li>Perspective Shift</li></ul>
+              <h3>Life Down the Well <span class="subtitle">A Mixed-Reality Perspective Shift</span></h3>
+              <p>A virtual well appears in your own room. Inside lives a tiny world, and its people look up to you. How will you react? The experience plays with perspective, embodiment and a surprising shift of frame.</p>
+              <div class="contribution">
+                <h4>Credits</h4>
+                <p>Created by Christian Roth and Yannick Mul, as part of Christian's postdoc research at HKU University of the Arts Utrecht.</p>
+              </div>
+            </div>
+          </article>
+
+          <!-- Project 1: EduCoach -->
+          <article class="project reveal" id="p-educoach">
+            <div class="project-visual v-photo-wide">
+              <img src="assets/img/projects/educoach-ido.webp" width="960" height="533" loading="lazy"
+                   alt="EduCoach screen: Ido, a friendly robot, welcomes the learner and helps set a two-hour focus time, next to a pencil with tracks for lessons, milestones and exploration.">
+            </div>
+            <div class="project-body">
+              <ul class="tags" aria-label="Categories"><li>Product Vision</li><li>Character Design</li><li>Learning Design</li></ul>
+              <h3>EduCoach <span class="subtitle">Learning How to Learn with Ido</span></h3>
+              <p>An app designed to engage and support students in developing their own structured approach to learning. Ido, the EduBot, gets to know each learner through their choices, short quizzes and reflection, and offers focus sessions, power-ups from the learning sciences and encouragement towards a growth mindset. A product vision from 2021, designed before today's AI tutors.</p>
               <div class="contribution">
                 <h4>DELTA's contribution</h4>
                 <ul>
-                  <li>Ideation and design of IDo, the virtual support character</li>
-                  <li>Narrative design and scaffolding approach</li>
-                  <li>Learning environment concept and UX design</li>
+                  <li>Ideation and design of Ido, the EduBot: a scaffolding agent that helps students build positive learning habits</li>
+                  <li>Design of the learning mechanics: scaffolding, focus time, reflection and growth mindset</li>
+                  <li>Product vision and UX design. Partners: <a href="https://katarinagyllenback.com" target="_blank" rel="noopener">Katarina Gyllenbäck<span class="visually-hidden"> (opens in a new tab)</span></a> (narrative design) and <a href="https://www.linkedin.com/in/julie-dacanay/" target="_blank" rel="noopener">Julie Dacanay<span class="visually-hidden"> (opens in a new tab)</span></a> (brand design)</li>
                 </ul>
               </div>
             </div>
@@ -286,22 +290,13 @@
 
           <!-- Project 2: Mission Zhobia (with War and Peace) -->
           <article class="project reveal" id="p-zhobia">
-            <div class="project-visual v-zhobia" aria-hidden="true">
-              <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
-                <rect width="400" height="250" fill="#171717"/>
-                <g fill="none" stroke="#F8F7F4" stroke-opacity=".28" stroke-width="1.5">
-                  <path d="M40 125 L120 70 L200 45 M120 70 L200 95 L280 70 M200 95 L280 125 M40 125 L120 180 L200 155 L280 180 L360 205 M120 180 L200 210 M280 125 L360 150 M280 70 L360 40"/>
-                </g>
-                <path class="path-red" d="M40 125 L120 70 L200 95 L280 125 L360 95" fill="none" stroke="#E0303F" stroke-width="3"/>
-                <g fill="#F8F7F4">
-                  <circle cx="40" cy="125" r="6"/><circle cx="120" cy="70" r="5"/><circle cx="120" cy="180" r="5"/><circle cx="200" cy="45" r="4"/><circle cx="200" cy="95" r="5"/><circle cx="200" cy="155" r="4"/><circle cx="200" cy="210" r="4"/><circle cx="280" cy="70" r="4"/><circle cx="280" cy="125" r="5"/><circle cx="280" cy="180" r="4"/><circle cx="360" cy="40" r="4"/><circle cx="360" cy="150" r="4"/><circle cx="360" cy="205" r="4"/>
-                </g>
-                <path d="M360 81 L374 105 L346 105 Z" fill="#E0303F"/>
-              </svg>
+            <div class="project-visual v-photo-wide">
+              <img src="assets/img/projects/mission-zhobia-start.webp" width="1400" height="664" loading="lazy"
+                   alt="Start screen of Mission Zhobia: Winning the Peace, with portraits of the game's characters around a map of the fictional country.">
             </div>
             <div class="project-body">
               <ul class="tags" aria-label="Categories"><li>Serious Games</li><li>Interactive Narrative</li><li>Playtest &amp; Evaluation</li></ul>
-              <h3>Mission Zhobia</h3>
+              <h3>Mission Zhobia <span class="subtitle">Winning the Peace</span></h3>
               <p>An interactive narrative online training about the challenge of establishing a justice system in a fictional country. Together with serious games company &amp;Ranj and UserlyTech, and supported by the Creative Industries Fund NL, DELTA evaluated how the experience helps people understand complexity and decision-making.</p>
               <div class="contribution">
                 <h4>DELTA's contribution</h4>
@@ -310,7 +305,10 @@
                   <li>Related conference paper and poster, <em>War and Peace</em> (EARLI 2022), comparing two existing political interactive narrative simulations</li>
                 </ul>
               </div>
-              <a class="project-link" href="https://www.userly.tech/research/zhobia/" target="_blank" rel="noopener">About the Zhobia research<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+              <div class="project-links">
+                <a class="project-link" href="https://www.missionzhobia.org" target="_blank" rel="noopener">Play Mission Zhobia<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+                <a class="project-link" href="https://www.userly.tech/research/zhobia/" target="_blank" rel="noopener">About the Zhobia research<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+              </div>
             </div>
           </article>
 
@@ -370,37 +368,8 @@
             </div>
           </article>
 
-          <!-- Project 5: VirtueS -->
-          <article class="project reveal" id="p-virtues">
-            <div class="project-visual v-virtues" aria-hidden="true">
-              <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
-                <rect width="400" height="250" fill="#EEEBE6"/>
-                <g fill="none" stroke="#171717" stroke-opacity=".1">
-                  <path d="M0 50H400M0 100H400M0 150H400M0 200H400M50 0V250M100 0V250M150 0V250M200 0V250M250 0V250M300 0V250M350 0V250"/>
-                </g>
-                <g class="blocks">
-                  <rect x="175" y="50" width="25" height="25" fill="#BE1E2D"/>
-                  <rect x="150" y="100" width="25" height="25" fill="#BE1E2D"/><rect x="200" y="100" width="25" height="25" fill="#9E1015"/>
-                  <rect x="125" y="150" width="25" height="25" fill="#9E1015"/><rect x="175" y="125" width="25" height="25" fill="#171717"/><rect x="225" y="150" width="25" height="25" fill="#BE1E2D"/>
-                  <rect x="100" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="125" y="175" width="25" height="25" fill="#7A0E0E"/><rect x="150" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="175" y="175" width="25" height="25" fill="#9E1015"/><rect x="200" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="225" y="175" width="25" height="25" fill="#7A0E0E"/><rect x="250" y="175" width="25" height="25" fill="#BE1E2D"/>
-                  <rect x="300" y="75" width="25" height="25" fill="#C9CBCD"/><rect x="325" y="100" width="25" height="25" fill="#C9CBCD"/><rect x="50" y="100" width="25" height="25" fill="#C9CBCD"/>
-                </g>
-              </svg>
-            </div>
-            <div class="project-body">
-              <ul class="tags" aria-label="Categories"><li>Research</li><li>Digital Society</li><li>Responsible Technology</li></ul>
-              <h3>VirtueS <span class="subtitle">Children's Creativity in Virtual Worlds</span></h3>
-              <p>As part of the European Commission Joint Research Centre's VirtueS project on virtual worlds and society, DELTA researched how children use Roblox as a space for creativity and expression. The research investigates children's experiences in virtual worlds and contributes insights and recommendations relevant to responsible digital environments and European policy.</p>
-              <div class="contribution">
-                <h4>DELTA's contribution</h4>
-                <p>Research, analysis and recommendations on children's creativity on Roblox, within the broader VirtueS project.</p>
-              </div>
-              <a class="project-link" href="https://joint-research-centre.ec.europa.eu/scientific-activities/jrc-centre-advanced-studies/virtues-virtual-worlds-and-society-project_en" target="_blank" rel="noopener">VirtueS at the EU Joint Research Centre<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
-            </div>
-          </article>
-
-          <!-- Project 6: Monozukuri (featured) -->
-          <article class="project project-featured reveal" id="p-monozukuri">
+          <!-- Project 5: Monozukuri -->
+          <article class="project reveal" id="p-monozukuri">
             <div class="project-visual v-monozukuri" aria-hidden="true">
               <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
                 <rect width="400" height="250" fill="#171717"/>
@@ -426,6 +395,35 @@
                 <p>Invented the Monozukuri concept and created several of the creative exercises.</p>
               </div>
               <a class="project-link" href="http://monozukuri-book.com/en/introduction/" target="_blank" rel="noopener">The Monozukuri booklet<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
+            </div>
+          </article>
+
+          <!-- Project 6: VirtueS -->
+          <article class="project reveal" id="p-virtues">
+            <div class="project-visual v-virtues" aria-hidden="true">
+              <svg viewBox="0 0 400 250" preserveAspectRatio="xMidYMid slice">
+                <rect width="400" height="250" fill="#EEEBE6"/>
+                <g fill="none" stroke="#171717" stroke-opacity=".1">
+                  <path d="M0 50H400M0 100H400M0 150H400M0 200H400M50 0V250M100 0V250M150 0V250M200 0V250M250 0V250M300 0V250M350 0V250"/>
+                </g>
+                <g class="blocks">
+                  <rect x="175" y="50" width="25" height="25" fill="#BE1E2D"/>
+                  <rect x="150" y="100" width="25" height="25" fill="#BE1E2D"/><rect x="200" y="100" width="25" height="25" fill="#9E1015"/>
+                  <rect x="125" y="150" width="25" height="25" fill="#9E1015"/><rect x="175" y="125" width="25" height="25" fill="#171717"/><rect x="225" y="150" width="25" height="25" fill="#BE1E2D"/>
+                  <rect x="100" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="125" y="175" width="25" height="25" fill="#7A0E0E"/><rect x="150" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="175" y="175" width="25" height="25" fill="#9E1015"/><rect x="200" y="175" width="25" height="25" fill="#BE1E2D"/><rect x="225" y="175" width="25" height="25" fill="#7A0E0E"/><rect x="250" y="175" width="25" height="25" fill="#BE1E2D"/>
+                  <rect x="300" y="75" width="25" height="25" fill="#C9CBCD"/><rect x="325" y="100" width="25" height="25" fill="#C9CBCD"/><rect x="50" y="100" width="25" height="25" fill="#C9CBCD"/>
+                </g>
+              </svg>
+            </div>
+            <div class="project-body">
+              <ul class="tags" aria-label="Categories"><li>Research</li><li>Digital Society</li><li>Responsible Technology</li></ul>
+              <h3>VirtueS <span class="subtitle">Children's Creativity in Virtual Worlds</span></h3>
+              <p>As part of the European Commission Joint Research Centre's VirtueS project on virtual worlds and society, DELTA researched how children use Roblox as a space for creativity and expression. The research investigates children's experiences in virtual worlds and contributes insights and recommendations relevant to responsible digital environments and European policy.</p>
+              <div class="contribution">
+                <h4>DELTA's contribution</h4>
+                <p>Research, analysis and recommendations on children's creativity on Roblox, within the broader VirtueS project.</p>
+              </div>
+              <a class="project-link" href="https://joint-research-centre.ec.europa.eu/scientific-activities/jrc-centre-advanced-studies/virtues-virtual-worlds-and-society-project_en" target="_blank" rel="noopener">VirtueS at the EU Joint Research Centre<span class="visually-hidden"> (opens in a new tab)</span> <span aria-hidden="true">↗</span></a>
             </div>
           </article>
 

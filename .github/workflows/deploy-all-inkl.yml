@@ -66,7 +66,7 @@ jobs:
             .github/**
             **/node_modules/**
             README.md
-            REVIEW.md
+            REVIEW*.md
             CNAME
             .nojekyll
             _preview/**
