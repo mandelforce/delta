@@ -59,5 +59,17 @@ window.IDEAS = (window.IDEAS || []).concat([
     effortWhy: "Lines, triangle detection and naming. Choosing the points so that good shapes are possible takes some care.",
     risks: "Selecting two points one after the other is less obvious than dragging; the first tap needs clear feedback.",
     keys: "Tab between points, press Enter on two points to connect them."
+  },
+  {
+    slug: "18-it-comes-alive-v2", name: "It comes alive, v2", family: "Round 3 · Your pick, developed",
+    tagline: "The pieces themselves come alive: wings flap, sails sway, wheels turn. Every name gets an answer.",
+    status: "Full", effort: "M", theme: "Meaning-making, agency, play",
+    first5: "They pull the Δ apart. The page offers a gentle guess (“Looks a bit like a boat to me. But you decide.”) and a few word chips. They type or tap a name, and the pieces start behaving like it: the outer pieces flap like wings, the top piece sways like a sail, the bottom pieces turn like wheels.",
+    meaning: "The payoff is the visitor’s own meaning, made visible. The page can guess, but the visitor decides, and correcting the guess is itself the moment of authorship. Even an unknown word gets a response: the shape breathes and gets a label, “made by you, just now”. A second line ties it to DELTA: “That’s meaning-making, and it’s what we design for.”",
+    mobile: "Six suggestion chips make typing optional. The animation stays inside the corner and never moves the page.",
+    motion: "Nothing moves. Each response becomes a still detail instead: a wave line, a sun, a glow, sound lines, music notes, speed lines, z z Z, rain drops or rays.",
+    effortWhy: "Built on the existing tangram engine. Each piece moves in its own coordinates, so wings flap correctly even when a piece is turned or flipped. 15 behaviours and about 150 words; adding words is one line each.",
+    risks: "Animated shapes beside the headline: keep it, but only after the visitor acts, and stop it as soon as they touch a piece. Which piece counts as a “wing” or a “sail” is a simple guess from position, so odd builds give odd but charming results. The word list is English only so far (Dutch and German could be added). Rude words are quietly turned away.",
+    keys: "Tab to a piece, arrow keys move it, R turns it, F flips it; then type a name or Tab to a suggestion."
   }
 ]);
