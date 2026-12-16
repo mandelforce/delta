@@ -2,7 +2,7 @@
 
 *Reviewed 16 December 2026 against the version in this repository. I ran the site locally and looked at it in Chromium at 1440×900 (desktop) and 390×844 (mobile), and I read all the copy in `index.html`. Nothing has been changed yet. This document proposes changes for the owner to choose from.*
 
-> **Status (16 December 2026):** implemented quick wins 1, 2, 3, 4, 8, 9 and 10, the new section order (item 11), and the merged Approach section (item 13), using hero option A. Quick wins 5–7 are still open because they need content from the owner (talk topics and years, project years, "I" vs. "we"). The credibility strip lists names that are already on the site; the owner should confirm each one may be shown this way.
+> **Status (16 December 2026):** implemented quick wins 1, 2, 3, 4, 8, 9 and 10, the new section order (item 11), and the merged Approach section (item 13), using hero option A. Quick wins 5–7 are still open because they need content from the owner (talk topics and years, project years, "I" vs. "we"). The credibility strip lists names that are already on the site; the owner should confirm each one may be shown this way. Later the same day the Talks section was trimmed to a compact "Workshops & talks" block, because the full speaking profile will move to a separate personal website (link to be added once that site has content).
 
 ---
 

@@ -785,23 +785,15 @@ html:not(.js) .pg-bar { display: none; }
   align-items: start;
 }
 .talks-intro p { max-width: 48ch; }
-.topics-title {
-  margin: 2.5rem 0 1rem;
+.talks-list-wrap { padding-top: clamp(0rem, 5vw, 4.25rem); }
+.talks-list-title {
+  margin: 0 0 1rem;
   font-size: .78rem;
   font-weight: 800;
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--muted);
 }
-.topics { display: flex; flex-wrap: wrap; gap: .5rem; }
-.topics li {
-  padding: .4rem .8rem;
-  border: 1px solid rgba(23, 23, 23, .3);
-  font-size: .88rem;
-  font-weight: 600;
-}
-
-.talks-list-wrap { padding-top: clamp(0rem, 5vw, 4.25rem); }
 .talks-cta { margin-top: 2.25rem; }
 
 .section-cta {
@@ -818,43 +810,26 @@ html:not(.js) .pg-bar { display: none; }
   font-size: clamp(1.3rem, 1rem + 1vw, 1.75rem);
 }
 .section-cta .btn { font-family: var(--font-body); font-stretch: normal; font-size: 1rem; }
-.talk-list { border-top: 2px solid var(--ink); }
-.talk-list li {
-  position: relative;
+.talk-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-areas: "who where" "what what";
-  column-gap: 1rem;
-  padding: 1.05rem 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(1.5rem, 3vw, 2.5rem);
+  border-top: 2px solid var(--ink);
+}
+.talk-list li {
+  display: flex;
+  flex-direction: column;
+  gap: .15rem;
+  padding: .9rem 0;
   border-bottom: 1px solid rgba(23, 23, 23, .18);
-  transition: padding-left .35s var(--ease);
 }
-.talk-list li::before {
-  content: "";
-  position: absolute;
-  left: 0; top: 1.55rem;
-  width: 11px; height: 10px;
-  background: var(--red);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
-  opacity: 0;
-  transform: translateX(-8px);
-  transition: opacity .3s, transform .35s var(--ease);
-}
-.talk-list li:hover { padding-left: 1.4rem; }
-.talk-list li:hover::before { opacity: 1; transform: none; }
-.t-who { grid-area: who; font-family: var(--font-display); font-stretch: 85%; font-weight: 800; font-size: 1.3rem; line-height: 1.25; }
-.t-what { grid-area: what; color: var(--muted); font-size: .98rem; }
-.t-what:empty { display: none; }
-.t-trans { display: block; font-size: .88rem; }
+.t-who { font-family: var(--font-display); font-stretch: 85%; font-weight: 800; font-size: 1.15rem; line-height: 1.25; }
 .t-where {
-  grid-area: where;
-  align-self: center;
-  font-size: .74rem;
+  font-size: .72rem;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--muted);
-  text-align: right;
 }
 
 /* 7f. About --------------------------------------------------------------- */
@@ -1102,8 +1077,6 @@ html:not(.js) .pg-bar { display: none; }
   .contact-list { grid-template-columns: 1fr; }
   .contact-list > div { padding: 1.1rem 0; border-bottom: 1px solid rgba(248, 247, 244, .14); }
   .footer-grid { grid-template-columns: 1fr; }
-  .talk-list li { grid-template-areas: "who" "what" "where"; grid-template-columns: 1fr; }
-  .t-where { text-align: left; margin-top: .3rem; }
 }
 
 /* 11. Legal pages --------------------------------------------------------- */
