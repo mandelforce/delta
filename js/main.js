@@ -84,7 +84,7 @@
 
   /* ---- Perspectives: highlight the matching triangle */
   var figure = document.querySelector(".perspectives-figure");
-  document.querySelectorAll(".perspective").forEach(function (item) {
+  if (figure) document.querySelectorAll(".perspective").forEach(function (item) {
     var cls = "hl-" + item.getAttribute("data-tri");
     item.addEventListener("mouseenter", function () { figure.classList.add(cls); });
     item.addEventListener("mouseleave", function () { figure.classList.remove(cls); });
