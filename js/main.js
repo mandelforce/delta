@@ -45,7 +45,7 @@
   /* ---- Active section in navigation */
   var links = Array.prototype.slice.call(document.querySelectorAll(".site-nav a[href^='#']"));
   // sections that belong to a nav item without having their own
-  var alias = { how: "approach" };
+  var alias = {};
   var current = null;
   function setActive(id) {
     id = alias[id] || id;
@@ -129,18 +129,6 @@
     }
     function P(p) { return p.x.toFixed(1) + " " + p.y.toFixed(1); }
     function poly(list) { return "M" + list.map(P).join(" L") + " Z"; }
-    function area(list) {
-      var a = 0;
-      for (var i = 0; i < list.length; i++) {
-        var p = list[i], q = list[(i + 1) % list.length];
-        a += p.x * q.y - q.x * p.y;
-      }
-      return Math.abs(a) / 2;
-    }
-    function prismArea(p) {
-      return area([p.apex, p.left, p.inner]) + area([p.apex, p.inner, p.tip]) + area([p.left, p.inner, p.tip]);
-    }
-    var startArea = prismArea(START);
 
     function lambda(top) {
       var by = BASE.y, cx = BASE.cx;
@@ -217,8 +205,7 @@
         return Math.abs(pts[k].x - START[k].x) > 0.5 || Math.abs(pts[k].y - START[k].y) > 0.5;
       });
       root.classList.toggle("is-changed", changed);
-      var d = (prismArea(pts) / startArea - 1) * 100;
-      valueEl.textContent = changed ? "Δ area " + (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1) + "%" : "";
+      valueEl.textContent = changed && root.classList.contains("is-touched") ? "See? You're already playing." : "";
       if (root.classList.contains("is-touched")) resetBtn.hidden = !changed;
     }
 
@@ -308,7 +295,8 @@
       animateTo(START, 700, function () { resetBtn.hidden = true; });
     });
 
-    // A short, one-time demonstration that the shapes can move
+    // A short, one-time, gentle hint that the shapes can move.
+    // It waits until the visitor has had time to read the headline.
     var demoTimer = null, demoRunning = false;
     function cancelDemo() {
       if (demoTimer) clearTimeout(demoTimer);
@@ -319,14 +307,12 @@
       demoTimer = setTimeout(function () {
         demoRunning = true;
         var nudge = clone(START);
-        nudge.apex = { x: 500, y: 60 };
-        nudge.inner = { x: 370, y: 540 };
-        nudge.top = { x: 320, y: 140 };
-        animateTo(nudge, 1100, function () {
+        nudge.apex = { x: 532, y: 44 };
+        animateTo(nudge, 900, function () {
           if (!demoRunning) return;
-          animateTo(START, 1100, function () { demoRunning = false; });
+          animateTo(START, 900, function () { demoRunning = false; });
         });
-      }, 1600);
+      }, 4000);
     }
 
     sizeHandles();
