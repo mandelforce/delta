@@ -18,6 +18,11 @@
   .sun { fill: var(--warm); }
   .label-word { font: 800 34px var(--font-display); font-stretch: 80%; fill: var(--ink); }
   .label-by { font: 600 15px var(--font-body); fill: var(--muted); }
+  .smoke { fill: #C9CBCD; opacity: .6; }
+  .ray { stroke: var(--warm); stroke-width: 3; stroke-linecap: round; }
+  .cloud { fill: #fff; stroke: #DCDDDE; stroke-width: 2; }
+  .ground { stroke: #8FA77A; stroke-width: 2.5; stroke-linecap: round; }
+  .tuft { fill: none; stroke: #8FA77A; stroke-width: 2; stroke-linecap: round; }
 </style>
 </head>
 <body data-idea="18-it-comes-alive-v2">
@@ -77,7 +82,8 @@
     ["beat", /heart|love|kiss/],
     ["launch", /rocket|arrow|spaceship|ufo|\bjet\b|firework/],
     ["sunrise", /mountain|hill|volcano|pyramid|island|landscape|valley|sunset|sunrise|alps|rainbow/],
-    ["glow", /house|home|tent|lamp|lighthouse|castle|church|temple|\bhut\b|cabin|camp|tower|lantern|candle|fire/],
+    ["glow", /lighthouse|lamp|lantern|candle|fire|torch/],
+    ["home", /house|home|tent|castle|church|temple|\bhut\b|cabin|camp|tower|barn|cottage|village|school|igloo/],
     ["grow", /tree|plant|flower|forest|seed|cactus|leaf|bush|garden|mushroom/],
     ["chat", /people|team|friends|family|\bus\b|\bwe\b|crowd|couple|group|meeting|conversation/],
     ["dance", /person|\bme\b|dancer|\bman\b|woman|child|\bkid|robot|\bcat\b|\bdog\b|\bfox\b|horse|monster|giraffe|rabbit|bunny|bear|dino|elephant|penguin|frog|baby|girl|\bboy\b|king|queen|alien|\bi\b/],
@@ -176,6 +182,8 @@
     const hit = BEHAVIOURS.find(([, re]) => re.test(low)), kind = hit ? hit[0] : "breathe";
     const byX = [...ps].sort((a, b) => a.c.x - b.c.x), byY = [...ps].sort((a, b) => a.c.y - b.c.y);
     const add = (html, where = behind) => { where.insertAdjacentHTML("beforeend", html); };
+    // the real outline box of the pieces, in SVG units
+    const realBox = () => { const r = document.getElementById("layer").getBoundingClientRect(), m = svg.getScreenCTM().inverse(), pt = (x, y) => { const q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); }, a = pt(r.left, r.top), b = pt(r.right, r.bottom); return { x0: a.x, y0: a.y, x1: b.x, y1: b.y }; };
 
     ({
       fly() {
@@ -203,13 +211,42 @@
         [-1, 1].forEach(sg => add(`<path class="cue" d="M${C.x + sg * (W / 2 + 14)} ${C.y - 16} l${sg * 16} -10 M${C.x + sg * (W / 2 + 18)} ${C.y + 4} l${sg * 18} 0 M${C.x + sg * (W / 2 + 14)} ${C.y + 24} l${sg * 16} 10"/>`));
       },
       launch() {
-        byY.slice(-2).forEach(o => move(o.p, [{ dx: -2 }, { dx: 2 }], o.c, { duration: 90, direction: "alternate" }));
-        moveAll([{ transform: "translateY(0)", offset: 0 }, { transform: "translateY(0)", offset: .15 }, { transform: "translateY(-60px)", offset: .6 }, { transform: "translateY(0)", offset: 1 }], C, { duration: 2800 });
-        add([-24, 0, 24].map(dx => `<path class="cue" d="M${C.x + dx} ${B.y1 + 10} L${C.x + dx} ${B.y1 + 46}"/>`).join(""));
+        // no jump: the rocket stays put and flames flicker under its lowest pieces
+        const m = svg.getScreenCTM().inverse(), pt = (x, y) => { const q = svg.createSVGPoint(); q.x = x; q.y = y; return q.matrixTransform(m); };
+        const bottoms = tg.pieces.map(p => { const r = p.g.getBoundingClientRect(), a = pt(r.left, r.top), z = pt(r.right, r.bottom); return { x: (a.x + z.x) / 2, y: z.y, w: z.x - a.x }; });
+        const lowest = Math.max(...bottoms.map(o => o.y));
+        const jets = bottoms.filter(o => o.y > lowest - 14).sort((a, b) => a.x - b.x).filter((o, i, arr) => i === 0 || o.x - arr[i - 1].x > 40).slice(0, 3);
+        const k = Math.max(.55, Math.min(1.35, W / 260, (494 - lowest) / 64)); // smaller when the shape sits low
+        add(jets.map(j => `<g transform="translate(${j.x.toFixed(1)} ${(j.y - 8).toFixed(1)}) scale(${k.toFixed(2)})"><g class="flame-in">
+          <path fill="#DA6D40" d="M-17 0 C-17 20 -7 34 0 60 C7 34 17 20 17 0 Z"/>
+          <path fill="#BE1E2D" opacity=".55" d="M-17 0 C-17 12 -10 20 -6 30 C-2 18 2 18 6 30 C10 20 17 12 17 0 Z"/>
+          <path fill="#FFE3C4" d="M-8 0 C-8 11 -3 19 0 33 C3 19 8 11 8 0 Z"/></g>
+          <circle class="smoke" cx="-24" cy="62" r="8"/><circle class="smoke" cx="22" cy="68" r="10"/></g>`).join(""));
+        if (!PG.reduced) {
+          behind.querySelectorAll(".flame-in").forEach((fl, i) => { fl.style.transformBox = "fill-box"; fl.style.transformOrigin = "50% 0";
+            anims.push(fl.animate([{ transform: "scale(1, .8)" }, { transform: "scale(.92, 1.15)" }, { transform: "scale(1.05, .9)" }, { transform: "scale(.95, 1.12)" }], { duration: 420, delay: i * 90, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })); });
+          behind.querySelectorAll(".smoke").forEach((c, i) => anims.push(c.animate([{ transform: "translateY(-10px) scale(.6)", opacity: 0 }, { opacity: .7, offset: .3 }, { transform: "translateY(16px) scale(1.2)", opacity: 0 }], { duration: 1600, delay: i * 350, iterations: Infinity })));
+          anims.push(alive.animate([{ transform: "translateX(-.7px)" }, { transform: "translateX(.7px)" }], { duration: 70, iterations: Infinity, direction: "alternate" }));
+        }
       },
       sunrise() {
         add(`<circle class="sun" id="sun" cx="${B.x1 - 10}" cy="${B.y0 + 30}" r="34"/>`);
         if (!PG.reduced) anims.push(document.getElementById("sun").animate([{ transform: "translateY(80px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 2200, easing: "cubic-bezier(.22,.8,.24,1)", fill: "both" }));
+      },
+      home() {
+        // a little scene: sun in the corner, a passing cloud, grass under the house
+        const R = realBox(), gy = R.y1 + 2;
+        const tufts = Array.from({ length: 13 }, (_, i) => { const x = R.x0 - 40 + i * (R.x1 - R.x0 + 80) / 12, h = 8 + (i * 7 % 5) * 2; return `<path class="tuft" d="M${x - 5} ${gy} q3 ${-h * .6} 2 ${-h} M${x} ${gy} q1 ${-h * .8} 0 ${-h - 4} M${x + 5} ${gy} q-2 ${-h * .6} -1 ${-h}"/>`; }).join("");
+        add(`<g id="sunc"><circle class="sun" cx="462" cy="62" r="28"/>${Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return `<path class="ray" d="M${462 + 38 * Math.cos(a)} ${62 + 38 * Math.sin(a)} L${462 + 50 * Math.cos(a)} ${62 + 50 * Math.sin(a)}"/>`; }).join("")}</g>
+          <path class="cloud" id="cloud" d="M36 104 a20 20 0 0 1 22 -24 a26 26 0 0 1 48 -6 a18 18 0 0 1 26 18 a14 14 0 0 1 -2 28 h-84 a16 16 0 0 1 -10 -16 z"/>`);
+        add(`<path class="ground" d="M${R.x0 - 60} ${gy} L${R.x1 + 60} ${gy}"/><g id="grass">${tufts}</g>`, front);
+        if (!PG.reduced) {
+          anims.push(document.getElementById("cloud").animate([{ transform: "translateX(0)" }, { transform: "translateX(46px)" }], { duration: 9000, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }));
+          const sun = document.getElementById("sunc"); sun.style.transformBox = "fill-box"; sun.style.transformOrigin = "center";
+          anims.push(sun.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(45deg)" }], { duration: 6000, iterations: Infinity, direction: "alternate", easing: "ease-in-out" }));
+          anims.push(document.getElementById("sunc").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: "backwards" }));
+          document.querySelectorAll("#grass .tuft").forEach((t, i) => { t.style.transformBox = "fill-box"; t.style.transformOrigin = "50% 100%"; anims.push(t.animate([{ transform: "skewX(-6deg)" }, { transform: "skewX(6deg)" }], { duration: 1800, delay: i * 120, iterations: Infinity, direction: "alternate", easing: "ease-in-out" })); });
+        }
       },
       glow() {
         add(`<circle class="glow" id="glow" cx="${C.x}" cy="${C.y}" r="${W * .75}"/>`);
