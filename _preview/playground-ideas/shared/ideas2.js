@@ -68,7 +68,7 @@ window.IDEAS = (window.IDEAS || []).concat([
     meaning: "The payoff is the visitor’s own meaning, made visible, and nothing is said about it: the effect speaks. Even an unknown word gets a response: the shape breathes and shows the word. Minimal on purpose: the headline beside it already says “Interactive experiences that create meaning.”",
     mobile: "One text box with → and Reset. The animation stays inside the corner and never moves the page.",
     motion: "Nothing moves. Each response becomes a still detail instead: a wave line, a sun, a glow, sound lines, music notes, speed lines, z z Z, rain drops or rays.",
-    effortWhy: "Built on the existing tangram engine. Each piece moves in its own coordinates, so wings flap correctly even when a piece is turned or flipped. 16 behaviours and about 150 words; adding words is one line each.",
+    effortWhy: "Built on the existing tangram engine. Each piece moves in its own coordinates, so wings flap correctly even when a piece is turned or flipped. 19 behaviours and about 150 words; adding words is one line each.",
     risks: "Animated shapes beside the headline: keep it, but only after the visitor acts, and stop it as soon as they touch a piece. Which piece counts as a “wing” or a “sail” is a simple guess from position, so odd builds give odd but charming results. The word list is English only so far (Dutch and German could be added). Rude words are quietly turned away.",
     keys: "Tab to a piece, arrow keys move it, R turns it, F flips it; then type a name or Tab to a suggestion."
   },

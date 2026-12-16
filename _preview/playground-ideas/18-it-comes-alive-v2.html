@@ -27,6 +27,12 @@
   .ask { display: flex; gap: .4rem; }
   .ask input { font: 700 18px var(--font-body); min-height: 44px; }
   .ask .pg-btn { min-width: 44px; min-height: 44px; font-size: 1rem; }
+  .tongue { fill: none; stroke: var(--red); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .soil { stroke: #8a6f5a; stroke-width: 3; stroke-linecap: round; opacity: .6; }
+  .crumb { fill: #8a6f5a; opacity: .45; }
+  .stem { fill: none; stroke: #7E9C6A; stroke-width: 4; stroke-linecap: round; }
+  .leaf { fill: #8FA77A; }
+  .pollen { fill: #F2B544; stroke: var(--paper); stroke-width: 2; }
 </style>
 </head>
 <body data-idea="18-it-comes-alive-v2">
@@ -77,6 +83,8 @@
 
   // What a name makes the shape do. Order matters: the first match wins.
   const BEHAVIOURS = [
+    ["slither", /snake|serpent|python|cobra|viper/],
+    ["inch", /worm|caterpillar|larva|\bslug/],
     ["fly", /bird|eagle|crow|swan|dove|plane|kite|butterfly|dragon|angel|owl|gull|duck|wing|\bbat\b|parrot|hawk|goose|\bbee\b|moth|pigeon|phoenix|\bfly\b/],
     ["swim", /fish|whale|shark|dolphin|submarine|\bseal\b|octopus|turtle|\bray\b|mermaid|seahorse|swim/],
     ["bob", /boat|ship|sail|yacht|canoe|ferry|raft|\bark\b/],
@@ -85,7 +93,8 @@
     ["sunrise", /mountain|hill|volcano|pyramid|island|landscape|valley|sunset|sunrise|alps|rainbow/],
     ["glow", /lighthouse|lamp|lantern|candle|fire|torch/],
     ["home", /house|home|tent|castle|church|temple|\bhut\b|cabin|camp|tower|barn|cottage|village|school|igloo/],
-    ["grow", /tree|plant|flower|forest|seed|cactus|leaf|bush|garden|mushroom/],
+    ["bloom", /flower|blossom|bloom|rose|tulip|daisy|lily|orchid|petal|poppy|lotus/],
+    ["grow", /tree|plant|forest|seed|cactus|leaf|bush|garden|mushroom/],
     ["chat", /people|team|friends|family|\bus\b|\bwe\b|crowd|couple|group|meeting|conversation/],
     ["dance", /person|\bme\b|dancer|\bman\b|woman|child|\bkid|robot|\bcat\b|\bdog\b|\bfox\b|horse|monster|giraffe|rabbit|bunny|bear|dino|elephant|penguin|frog|baby|girl|\bboy\b|king|queen|alien|\bi\b/],
     ["drive", /\bcar\b|train|\bbus\b|bike|bicycle|tractor|truck|wagon|\btank\b|\bvan\b|taxi/],
@@ -228,6 +237,39 @@
           behind.querySelectorAll(".smoke").forEach((c, i) => anims.push(c.animate([{ transform: "translateY(-10px) scale(.6)", opacity: 0 }, { opacity: .7, offset: .3 }, { transform: "translateY(16px) scale(1.2)", opacity: 0 }], { duration: 1600, delay: i * 350, iterations: Infinity })));
           anims.push(alive.animate([{ transform: "translateX(-.7px)" }, { transform: "translateX(.7px)" }], { duration: 70, iterations: Infinity, direction: "alternate" }));
         }
+      },
+      slither() {
+        // a wave runs through the body from tail to head; a forked tongue flicks at the front
+        byX.forEach((o, i) => move(o.p, [{ dy: -12, rot: -7 }, { dy: 12, rot: 7 }], o.c, { duration: 700, direction: "alternate", delay: -i * 160 }));
+        moveAll([{ transform: "translateX(-8px)" }, { transform: "translateX(8px)" }], C, { duration: 2600, direction: "alternate" });
+        const head = byX[byX.length - 1], R = realBox(), tx = R.x1 - 2, ty = head.c.y;
+        add(`<g transform="translate(${tx.toFixed(1)} ${ty.toFixed(1)})"><path class="tongue" id="tongue" d="M0 0 h18 l8 -6 M18 0 l8 6"/></g>`, front);
+        if (!PG.reduced) { const t = document.getElementById("tongue"); t.style.transformBox = "fill-box"; t.style.transformOrigin = "0 50%";
+          anims.push(t.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(0)", offset: .55 }, { transform: "scaleX(1)", offset: .65 }, { transform: "scaleX(1)", offset: .8 }, { transform: "scaleX(0)", offset: .9 }, { transform: "scaleX(0)" }], { duration: 1800, iterations: Infinity })); }
+      },
+      inch() {
+        // bunch up and stretch out, with a hump in the middle, like an inchworm
+        ps.forEach(o => { const rel = (o.c.x - C.x) / (W / 2 || 1); move(o.p, [{}, { dx: -(o.c.x - C.x) * .14, dy: -16 * Math.max(0, 1 - Math.abs(rel)) }], o.c, { duration: 900, direction: "alternate" }); });
+        moveAll([{ transform: "translateX(-6px)" }, { transform: "translateX(6px)" }], C, { duration: 1800, direction: "alternate" });
+        const R = realBox(), gy = R.y1 + 4;
+        add(`<path class="soil" d="M${R.x0 - 50} ${gy} L${R.x1 + 50} ${gy}"/>` + Array.from({ length: 9 }, (_, i) => `<circle class="crumb" cx="${(R.x0 - 40 + i * (R.x1 - R.x0 + 80) / 8).toFixed(1)}" cy="${gy + 8 + (i % 3) * 4}" r="${1.5 + (i % 2)}"/>`).join(""), front);
+      },
+      bloom() {
+        // petals open out from the centre, on a stem with two leaves
+        const R = realBox(), sy = Math.min(497, R.y1 + 90), ly = (Math.max(R.y1, C.y) + sy) / 2;
+        // the stem starts behind the flower's centre, the leaves sit just below the flower
+        add(`<path class="stem" d="M${C.x} ${C.y} C${C.x - 8} ${ly} ${C.x + 8} ${ly} ${C.x} ${sy}"/>
+          <ellipse class="leaf" cx="${C.x - 20}" cy="${ly}" rx="22" ry="8" transform="rotate(-30 ${C.x - 20} ${ly})"/>
+          <ellipse class="leaf" cx="${C.x + 20}" cy="${ly + 12}" rx="22" ry="8" transform="rotate(30 ${C.x + 20} ${ly + 12})"/>`);
+        add(`<circle class="pollen" cx="${C.x}" cy="${C.y}" r="${Math.max(8, W * .05).toFixed(1)}"/>`, front);
+        ps.forEach((o, i) => {
+          const d = { x: (C.x - o.c.x) * .7, y: (C.y - o.c.y) * .7 };
+          move(o.p, [{ dx: d.x, dy: d.y, s: .4, offset: 0 }, { dx: d.x, dy: d.y, s: .4, offset: i * .05 }, { s: 1, offset: Math.min(.95, .45 + i * .05) }, { s: 1, offset: 1 }], o.c, { duration: 2200, iterations: 1, fill: "both", easing: "ease-out" });
+        });
+        timers.push(setTimeout(() => {
+          ps.forEach((o, i) => move(o.p, [{}, { dx: (o.c.x - C.x) * .05, dy: (o.c.y - C.y) * .05 }], o.c, { duration: 1800, direction: "alternate", delay: i * 120 }));
+          moveAll([{ transform: "rotate(-2deg)" }, { transform: "rotate(2deg)" }], { x: C.x, y: sy }, { duration: 2400, direction: "alternate" });
+        }, PG.reduced ? 0 : 2200));
       },
       sunrise() {
         add(`<circle class="sun" id="sun" cx="${B.x1 - 10}" cy="${B.y0 + 30}" r="34"/>`);
