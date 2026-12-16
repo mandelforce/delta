@@ -37,6 +37,10 @@
   @keyframes rise { from { transform: translateY(70px); opacity: 0; } }
   .label-word { font: 800 34px var(--font-display); font-stretch: 80%; fill: var(--ink); }
   .label-by { font: 600 15px var(--font-body); fill: var(--muted); }
+  .pg-bar.minimal { flex-direction: column; align-items: stretch; min-height: 3.2rem; justify-content: center; }
+  .ask { display: flex; gap: .4rem; }
+  .ask input { font: 700 18px var(--font-body); min-height: 44px; }
+  .ask .pg-btn { min-width: 44px; min-height: 44px; font-size: 1rem; }
 </style>
 </head>
 <body data-idea="14-it-comes-alive">
@@ -54,20 +58,18 @@
         <g id="alive"><g id="layer"></g></g>
         <g id="front"></g>
       </svg>
-      <div class="pg-bar">
-        <p class="pg-cap" id="cap" aria-live="polite">Pull the Δ apart. Make something.</p>
-        <form class="tg-form" id="form" hidden>
-          <label for="name">What is it?</label>
-          <input id="name" maxlength="30" autocomplete="off" placeholder="a bird, a boat, a heart…">
-          <button class="pg-btn" type="submit">That’s it</button>
+      <div class="pg-bar minimal">
+        <p class="pg-cap" id="hint">Pull the Δ apart.</p>
+        <p class="visually-hidden" id="cap" aria-live="polite">Seven pieces of a delta. Pull a piece out and make something.</p>
+        <p class="visually-hidden" id="sub" hidden></p>
+        <div id="sugg" hidden style="display:none"></div>
+        <button type="button" id="flip" hidden style="display:none" tabindex="-1" aria-hidden="true"></button>
+        <form class="tg-form ask" id="form" hidden>
+          <label class="visually-hidden" for="name">What is it?</label>
+          <input id="name" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="What is it?">
+          <button class="pg-btn" type="submit" aria-label="That’s it">→</button>
+          <button class="pg-btn" type="button" id="reset" hidden>Reset <span aria-hidden="true">↺</span></button>
         </form>
-        <div class="row">
-          <div class="chips" id="sugg" hidden></div>
-          <span class="pg-btns">
-            <button class="pg-btn" type="button" id="flip" hidden>Flip <span aria-hidden="true">⇋</span></button>
-            <button class="pg-btn" type="button" id="reset" hidden>Back to Δ <span aria-hidden="true">↺</span></button>
-          </span>
-        </div>
       </div>
     </div>
   </section></div></div>
@@ -81,7 +83,7 @@
 <script>
 {
   const svg = document.getElementById("svg"), corner = document.getElementById("corner"), alive = document.getElementById("alive");
-  const cap = document.getElementById("cap"), form = document.getElementById("form"), input = document.getElementById("name");
+  const hint = document.getElementById("hint"), cap = document.getElementById("cap"), form = document.getElementById("form"), input = document.getElementById("name");
   const sugg = document.getElementById("sugg"), flipBtn = document.getElementById("flip"), resetBtn = document.getElementById("reset");
   const behind = document.getElementById("behind"), front = document.getElementById("front");
   const BEHAVIOURS = [
@@ -106,11 +108,11 @@
       const off = api.offHome();
       corner.classList.toggle("is-changed", off);
       resetBtn.hidden = !off;
-      if (why === "home") { stop(); form.hidden = true; sugg.hidden = true; cap.textContent = "Pull the Δ apart. Make something."; return; }
-      if (named) { stop(); cap.textContent = "Changed it? Then what is it now?"; }
+      if (why === "home") { hint.hidden = false; stop(); form.hidden = true; sugg.hidden = true; cap.textContent = "Pull the Δ apart. Make something."; return; }
+      if (named) stop();
       if (off) { form.hidden = false; sugg.hidden = false; if (!named && !input.value) cap.textContent = "When it looks like something, say what it is."; }
     },
-    onStart() { touched = true; flipBtn.hidden = false; if (named) stop(); }
+    onStart() { hint.hidden = true; touched = true; flipBtn.hidden = false; if (named) stop(); }
   });
   document.getElementById("ghost").setAttribute("d", tg.outlinePath(Lattice.PIECES.flatMap(p => p.cells)));
   sugg.innerHTML = ["bird", "boat", "heart", "house", "rocket"].map(w => `<button class="chip" type="button">${w}</button>`).join("");
@@ -147,13 +149,13 @@
     if (kind === "beat" || kind === "dance" || kind === "grow" || kind === "spin" || kind === "label") {
       front.innerHTML = "";
       const t = PG.el("text", { "class": "label-word", x: b.cx, y: Math.min(488, b.y1 + 44), "text-anchor": "middle" }, kind === "label" ? front : null);
-      if (kind === "label") { t.textContent = "“" + v + "”"; const by = PG.el("text", { "class": "label-by", x: b.cx, y: Math.min(498, b.y1 + 66), "text-anchor": "middle" }, front); by.textContent = "made by you, just now"; }
+      if (kind === "label") { t.textContent = "“" + v + "”"; }
     }
     const thing = /^(a|an|the|my|our)\b/i.test(v) ? v : (/^[aeiou]/i.test(v) ? "an " : "a ") + v;
     cap.innerHTML = "";
     const st = document.createElement("strong");
-    if (kind === "label") { st.textContent = "“" + v.charAt(0).toUpperCase() + v.slice(1) + ".” "; cap.append(st, "Nobody else would have seen that in seven triangles. You made it mean something."); }
-    else { st.textContent = "It’s " + thing.toLowerCase() + ". "; cap.append(st, "Because you said so. That’s meaning-making."); }
+    if (kind === "label") { st.textContent = "“" + v.charAt(0).toUpperCase() + v.slice(1) + ".” "; cap.append(st); }
+    else { st.textContent = "It’s " + thing.toLowerCase() + ". "; cap.append(st); }
     PG.announce(cap.textContent);
   }
   form.addEventListener("submit", e => { e.preventDefault(); name(); });

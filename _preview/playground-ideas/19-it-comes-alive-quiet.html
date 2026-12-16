@@ -65,7 +65,7 @@
           <label class="visually-hidden" for="name">What is it?</label>
           <input id="name" maxlength="30" autocomplete="off" enterkeyhint="done" placeholder="What is it?">
           <button class="pg-btn" type="submit" aria-label="That’s it">→</button>
-          <button class="pg-btn" type="button" id="reset" hidden aria-label="Start again" title="Start again">↺</button>
+          <button class="pg-btn" type="button" id="reset" hidden>Reset <span aria-hidden="true">↺</span></button>
         </form>
         <button type="button" id="flip" hidden aria-hidden="true" tabindex="-1"></button>
       </div>
@@ -304,15 +304,14 @@
     // the label goes above the shape when the effect needs the space below (flames, grass, waves…)
     const RB = realBox(), below = ["bob", "rain", "grow", "drive", "launch", "home"].includes(kind);
     const ly = below ? (RB.y0 > 76 ? RB.y0 - 22 : Math.min(492, RB.y1 + 96)) : Math.min(478, RB.y1 + 40);
-    const t = PG.el("text", { "class": "label-word", x: C.x, y: ly, "text-anchor": "middle" }, front);
-    const w1 = PG.el("tspan", {}, t); w1.textContent = "“" + v + "”";
-    const w2 = PG.el("tspan", { "class": "sig", dx: "10" }, t); w2.textContent = "— you";
+    // only an unknown word is shown, as the shape gently breathes
+    if (kind === "breathe") { const t = PG.el("text", { "class": "label-word", x: C.x, y: ly, "text-anchor": "middle" }, front); t.textContent = "“" + v + "”"; }
 
     const thing = /^(a|an|the|my|our|your|some)\b/i.test(v) || /s$/.test(low) && !/ss$/.test(low) ? v : (/^[aeiou]/i.test(v) ? "an " : "a ") + v;
     cap.innerHTML = "";
     const st = document.createElement("strong");
-    if (kind === "breathe") { st.textContent = "“" + v.charAt(0).toUpperCase() + v.slice(1) + ".” "; cap.append(st, "Nobody else would have seen that in seven triangles."); }
-    else { st.textContent = "It’s " + thing.charAt(0).toLowerCase() + thing.slice(1) + ". "; cap.append(st, "Because you said so."); }
+    if (kind === "breathe") { st.textContent = "“" + v.charAt(0).toUpperCase() + v.slice(1) + ".” "; cap.append(st); }
+    else { st.textContent = "It’s " + thing.charAt(0).toLowerCase() + thing.slice(1) + ". "; cap.append(st); }
     sub.hidden = false;
     PG.announce(cap.textContent + " " + sub.textContent);
   }
