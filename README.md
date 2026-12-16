@@ -1,17 +1,19 @@
 # DELTA Innovative Learning — website
 
-The website of DELTA Innovative Learning, planned for **https://delta-learning.eu**.
+The website of DELTA Innovative Learning, planned for **http://delta-learning.eu**.
 
 It's a plain static site made of HTML, CSS and a little JavaScript. There is no build step and nothing to install: what's in this repository is exactly what visitors get.
 
 ```
 index.html          the whole one-page site (all sections)
 privacy.html        privacy statement
+404.html            "page not found" page
+.htaccess           server settings: HTTPS, redirects, caching
+.github/workflows/  automatic upload to all-inkl
 css/style.css       all styling (colours and fonts are set at the top)
 js/main.js          menu, scroll effects, small animations
 assets/fonts/       Archivo + Manrope, hosted here (no Google Fonts)
 assets/img/         logo, favicons, social sharing image
-.nojekyll           tells GitHub Pages to serve the files as they are
 ```
 
 ## Placeholders
@@ -28,34 +30,41 @@ python3 -m http.server 8080
 
 Then go to http://localhost:8080.
 
-## Publishing with GitHub Pages
+## Publishing on all-inkl
 
-1. On GitHub, go to **Settings → Pages**.
-2. Under **Build and deployment**, choose **Deploy from a branch**. Select the branch that holds the site (normally `main`) and the folder `/ (root)`, then save.
-3. After a minute or two the site is live at `https://mandelforce.github.io/delta/`.
+The site is hosted on the all-inkl web space for delta-learning.eu. A GitHub workflow (`.github/workflows/deploy-all-inkl.yml`) uploads it automatically over encrypted FTP (FTPS) **every time something is merged into `main`**. Only changed files are uploaded. You can follow each upload under the repository's **Actions** tab, and start one by hand there with **Run workflow**.
 
-### Connecting delta-learning.eu
+### One-time setup
 
-1. In **Settings → Pages → Custom domain**, enter `delta-learning.eu` and save. GitHub adds a `CNAME` file to the repository.
-2. At your domain registrar, add these DNS records:
+1. **Clean folder.** The domain uses the folder of the former WordPress site. Delete the old WordPress files there (`wp-admin/`, `wp-content/`, `wp-includes/`, all `wp-*.php` files, `index.php`, `xmlrpc.php`, `license.txt`), or simply empty the folder. The upload never removes files it didn't put there itself. You can also delete the WordPress database in KAS under **Databases**.
+2. **A dedicated FTP user.** In KAS → **FTP**, create an additional FTP user whose folder is the domain's folder. The workflow can then only ever write there. Note the server name (looks like `w01b84e4.kasserver.com`), the login name and the password.
+3. **Store the FTP details on GitHub.** In the repository, go to **Settings → Secrets and variables → Actions → New repository secret** and add three secrets:
 
-   | Type | Name | Value |
-   |---|---|---|
-   | A | `@` | `185.199.108.153` |
-   | A | `@` | `185.199.109.153` |
-   | A | `@` | `185.199.110.153` |
-   | A | `@` | `185.199.111.153` |
-   | CNAME | `www` | `mandelforce.github.io` |
+   | Name | Value |
+   |---|---|
+   | `FTP_SERVER` | the server name, e.g. `w01b84e4.kasserver.com` |
+   | `FTP_USERNAME` | the FTP login name from step 2 |
+   | `FTP_PASSWORD` | its password |
 
-   Optionally, for IPv6, add AAAA records for `@`: `2606:50c0:8000::153`, `2606:50c0:8001::153`, `2606:50c0:8002::153` and `2606:50c0:8003::153`.
-3. When the DNS change has taken effect (this can take up to a day), tick **Enforce HTTPS** in the Pages settings.
-4. Recommended: verify the domain under your GitHub account's **Settings → Pages → Verified domains**, so nobody else can use it on GitHub.
+   Secrets are encrypted and never shown again, not even to people with access to the repository. If you use your main FTP account instead of a dedicated user, also add a **variable** (Variables tab) `FTP_SERVER_DIR` with the folder path, ending in `/`. If the upload fails with an encryption (TLS) error, add a variable `FTP_PROTOCOL` with the value `ftp`.
+4. **First upload.** Go to **Actions → Deploy to all-inkl → Run workflow**. When it finishes with a green tick, the site is live at http://delta-learning.eu.
+5. **Privacy.** In KAS, conclude all-inkl's data processing agreement (*Auftragsverarbeitungsvertrag*), which the privacy statement relies on.
+6. **Switch off GitHub Pages** under **Settings → Pages**, so the site exists only at your own domain.
 
-Email for the domain is set up separately at your registrar or an email provider. The DNS records above do not affect email (MX records).
+### HTTPS
+
+The current all-inkl plan doesn't include SSL, so the site is served over plain `http://`. If you upgrade the plan later:
+1. Switch on Let's Encrypt in KAS: **Domain** → edit icon next to the domain → edit icon next to **SSL protection** → **Let's Encrypt** tab → accept the disclaimer → **Get a Let's Encrypt certificate and install it now**.
+2. When https://delta-learning.eu works, follow the instructions at the top of the rewrite section in `.htaccess` to redirect everyone to `https://`.
+3. Replace `http://delta-learning.eu` with `https://delta-learning.eu` in `index.html` and `privacy.html`.
+
+### What is uploaded
+
+Everything except repository files (`.git`, `.github`, `README.md`, `.nojekyll`), the `_preview` screenshots and the full-size originals in `assets/img/source/`. `.htaccess` sets the `www` redirect, the 404 page, caching and a few security headers.
 
 ### Using other web hosting instead
 
-Upload every file and folder in this repository, keeping the folder structure, to the web root of the hosting account (often `public_html/`). Leave out `README.md` and the `.git` folder.
+Upload every file and folder the workflow uploads, keeping the folder structure, to the web root of the hosting account.
 
 ## Updating content
 
