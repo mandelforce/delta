@@ -7,16 +7,13 @@ Options -Indexes
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # HTTPS: the current hosting plan has no SSL certificate. Once one is
-  # active in KAS, remove the "#" from the next two lines and change
-  # "http://" to "https://" in the www rule below (and in the canonical
-  # links in index.html and privacy.html).
-  # RewriteCond %{HTTPS} !=on
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+  # Always use HTTPS (Let's Encrypt certificate is active in KAS)
+  RewriteCond %{HTTPS} !=on
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
   # www.delta-learning.eu → delta-learning.eu
   RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-  RewriteRule ^ http://%1%{REQUEST_URI} [L,R=301]
+  RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 </IfModule>
 
 # Hide the upload tool's bookkeeping file
