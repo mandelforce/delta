@@ -1,6 +1,6 @@
 # DELTA Innovative Learning — website
 
-The website of DELTA Innovative Learning, planned for **http://delta-learning.eu**.
+The website of DELTA Innovative Learning, live at **https://delta-learning.eu**.
 
 It's a plain static site made of HTML, CSS and a little JavaScript. There is no build step and nothing to install: what's in this repository is exactly what visitors get.
 
@@ -49,16 +49,13 @@ The site is hosted on the all-inkl web space for delta-learning.eu. A GitHub wor
    | `FTP_PASSWORD` | its password |
 
    Secrets are encrypted and never shown again, not even to people with access to the repository. If you use your main FTP account instead of a dedicated user, also add a **variable** (Variables tab) `FTP_SERVER_DIR` with the folder path, ending in `/`. If the upload fails with an encryption (TLS) error, add a variable `FTP_PROTOCOL` with the value `ftp`.
-4. **First upload.** Go to **Actions → Deploy to all-inkl → Run workflow**. When it finishes with a green tick, the site is live at http://delta-learning.eu.
+4. **First upload.** Go to **Actions → Deploy to all-inkl → Run workflow**. When it finishes with a green tick, the site is live at https://delta-learning.eu.
 5. **Privacy.** In KAS, conclude all-inkl's data processing agreement (*Auftragsverarbeitungsvertrag*), which the privacy statement relies on.
 6. **Switch off GitHub Pages** under **Settings → Pages**, so the site exists only at your own domain.
 
 ### HTTPS
 
-The current all-inkl plan doesn't include SSL, so the site is served over plain `http://`. If you upgrade the plan later:
-1. Switch on Let's Encrypt in KAS: **Domain** → edit icon next to the domain → edit icon next to **SSL protection** → **Let's Encrypt** tab → accept the disclaimer → **Get a Let's Encrypt certificate and install it now**.
-2. When https://delta-learning.eu works, follow the instructions at the top of the rewrite section in `.htaccess` to redirect everyone to `https://`.
-3. Replace `http://delta-learning.eu` with `https://delta-learning.eu` in `index.html` and `privacy.html`.
+The site has a free Let's Encrypt certificate from all-inkl (covering `delta-learning.eu` and `*.delta-learning.eu`), which all-inkl renews automatically. `.htaccess` sends every visitor to `https://` and redirects `www` to the bare domain. To manage the certificate: in KAS, go to **Domain**, click the edit icon next to the domain, then the edit icon next to **SSL protection**.
 
 ### What is uploaded
 
